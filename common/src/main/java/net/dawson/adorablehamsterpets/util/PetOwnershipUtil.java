@@ -16,14 +16,24 @@ import java.util.UUID;
 /** Resolves conventional vanilla and modded pet ownership without mod-specific shims. */
 public final class PetOwnershipUtil {
 
+    private static final OwnerAccessors NO_OWNER_ACCESSORS = new OwnerAccessors(null, null, null);
+
     private static final ClassValue<OwnerAccessors> OWNER_ACCESSORS =
             new ClassValue<>() {
                 @Override
                 protected OwnerAccessors computeValue(Class<?> type) {
+                    Method[] methods;
+                    try {
+                        methods = type.getMethods();
+                    } catch (NoClassDefFoundError ignored) {
+                        // Optional discovery can link unrelated client-only signatures on a dedicated server
+                        return NO_OWNER_ACCESSORS;
+                    }
+
                     return new OwnerAccessors(
-                            findMethod(type, "getOwnerUuid"),
-                            findMethod(type, "getOwnerUUID"),
-                            findMethod(type, "getOwner"));
+                            findMethod(methods, "getOwnerUuid"),
+                            findMethod(methods, "getOwnerUUID"),
+                            findMethod(methods, "getOwner"));
                 }
             };
 
@@ -67,8 +77,8 @@ public final class PetOwnershipUtil {
     }
 
     @Nullable
-    private static Method findMethod(Class<?> type, String name) {
-        return Arrays.stream(type.getMethods())
+    private static Method findMethod(Method[] methods, String name) {
+        return Arrays.stream(methods)
                 .filter(method -> method.getName().equals(name))
                 .filter(method -> method.getParameterCount() == 0)
                 .filter(method -> !Modifier.isStatic(method.getModifiers()))
