@@ -16,6 +16,8 @@ NeoForge modpacks using The Aether and Curios can now launch without installing 
   - Fixed a launch failure when using The Aether with Curios and no separate Accessories installation. Acorn Rings remain usable through Curios or Accessories slots.
 - **Dynamic Trees Compatibility**
   - Fixed hamsters bouncing off Dynamic Trees oak trunks and branches or flying through their leaves without starting a Tree Heist on Fabric.
+- **Acorn Ring Compatibility**
+  - Fixed a dedicated-server ticking error that could occur when certain modded mobs spawned, including Buddies from No Man’s Land.
 
 ## [3.7.0] - 2026-09-08
 
