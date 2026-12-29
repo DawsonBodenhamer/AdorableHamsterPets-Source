@@ -78,6 +78,16 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 import java.util.*;
 
 public class HamsterEntity extends TameableEntity implements GeoEntity, ImplementedInventory {
+    @Nullable private UUID transferId;
+
+    @Nullable
+    public UUID getTransferId() {
+        return transferId;
+    }
+
+    public void setTransferId(UUID id) {
+        transferId = id;
+    }
 
     /* ──────────────────────────────────────────────────────────────────────────────
      *        Constants and Static State
@@ -405,6 +415,7 @@ public class HamsterEntity extends TameableEntity implements GeoEntity, Implemen
     // --- Persistence ---
     @Override
     public void writeCustomDataToNbt(NbtCompound nbt) {
+        if (transferId != null) nbt.putUuid("AHPTransferId", transferId);
         super.writeCustomDataToNbt(nbt);
         HamsterNbtUtil.writeCustomDataToNbt(this, nbt);
     }
@@ -413,6 +424,11 @@ public class HamsterEntity extends TameableEntity implements GeoEntity, Implemen
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
         HamsterNbtUtil.readCustomDataFromNbt(this, nbt);
+        transferId = nbt.containsUuid("AHPTransferId") ? nbt.getUuid("AHPTransferId") : null;
+        if (transferId != null && nbt.contains("Health", 5)) {
+            float savedHealth = nbt.getFloat("Health");
+            if (Float.isFinite(savedHealth) && savedHealth > 0) setHealth(Math.min(savedHealth, getMaxHealth()));
+        }
     }
 
     // --- Redstone Fever State ---

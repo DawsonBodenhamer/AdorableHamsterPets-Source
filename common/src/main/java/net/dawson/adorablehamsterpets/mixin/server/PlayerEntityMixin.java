@@ -127,6 +127,28 @@ public abstract class PlayerEntityMixin extends LivingEntity implements PlayerEn
 
     // --- Petting Tracking ---
     @Unique private NbtCompound ahp$pettingHamster = new NbtCompound();
+    @Unique private final HamsterTransfers ahp$transfers = new HamsterTransfers();
+
+    @Override
+    public HamsterTransfers ahp$getTransfers() {
+        return ahp$transfers;
+    }
+
+    @Override
+    public boolean ahp$receivePetting(NbtCompound data) {
+        if (!ahp$pettingHamster.isEmpty()) return false;
+        ahp$pettingHamster = data.copy();
+        ahp$pettingTimer = 1;
+        return true;
+    }
+
+    @Override
+    public void ahp$transferPettingTo(PlayerEntityAccessor replacement) {
+        if (ahp$pettingHamster.isEmpty() || !replacement.ahp$receivePetting(ahp$pettingHamster)) return;
+        ahp$transfers.moveTo(replacement.ahp$getTransfers(), HamsterTransfers.PETTING);
+        ahp$pettingHamster = new NbtCompound();
+        ahp$pettingTimer = 0;
+    }
     @Unique private int ahp$pettingTimer = 0;
 
     // --- Gesture Tracking ---
@@ -188,6 +210,7 @@ public abstract class PlayerEntityMixin extends LivingEntity implements PlayerEn
         }
 
         // --- Shoulder Data ---
+        ahp$transfers.write(nbt);
         if (!this.ahp$hamsterState.isEmpty()) {
             nbt.put("ShoulderHamsters", this.ahp$hamsterState);
         }
@@ -268,6 +291,7 @@ public abstract class PlayerEntityMixin extends LivingEntity implements PlayerEn
     @Inject(method = "readCustomDataFromNbt", at = @At("TAIL"))
     private void adorablehamsterpets$readNbt(NbtCompound nbt, CallbackInfo ci) {
         // --- Generic Message History ---
+        ahp$transfers.read(nbt);
         this.ahp$randomMessageIndices.clear();
         if (nbt.contains("AHPRandomMessageIndices", NbtElement.COMPOUND_TYPE)) {
             NbtCompound msgNbt = nbt.getCompound("AHPRandomMessageIndices");
@@ -375,7 +399,7 @@ public abstract class PlayerEntityMixin extends LivingEntity implements PlayerEn
             for (int i = 0; i < transitList.size(); i++) {
                 this.ahp$inTransitHamsters.add(transitList.getCompound(i));
             }
-            this.ahp$transitTimer = nbt.getInt("AHPTransitTimer");
+            this.ahp$transitTimer = Math.max(1, nbt.getInt("AHPTransitTimer"));
         }
 
         // --- Petting Persistence ---
@@ -427,19 +451,6 @@ public abstract class PlayerEntityMixin extends LivingEntity implements PlayerEn
         if (!self.getWorld().isClient() && Configs.AHP_MAIN.enableTeleportRescue) {
             this.ahp$pocketFollowingHamsters(self.getPos(), self.getWorld().getRegistryKey());
         }
-
-        // Rescue petted hamster if player dies mid-pet
-        if (!this.ahp$pettingHamster.isEmpty()) {
-            if (Configs.AHP_MAIN.enableTeleportRescue) {
-                // Hand off to transit system to drop near the player's respawn point
-                this.ahp$inTransitHamsters.add(this.ahp$pettingHamster);
-            } else {
-                // Fallback: Drop at the death location
-                HamsterEntity.spawnFromNbt((ServerWorld) self.getWorld(), self, this.ahp$pettingHamster, false, false);
-            }
-            this.ahp$pettingHamster = new NbtCompound();
-            this.ahp$pettingTimer = 0;
-        }
     }
 
     @Inject(method = "tick", at = @At("TAIL"))
@@ -447,6 +458,8 @@ public abstract class PlayerEntityMixin extends LivingEntity implements PlayerEn
         PlayerEntity self = (PlayerEntity) (Object) this;
         World world = self.getWorld();
         if (world.isClient) return;
+
+        ahp$transfers.recoverAfterLoad(self, !ahp$pettingHamster.isEmpty());
 
         // --- 1. Process In-Transit Hamsters ---
         if (self.isAlive() && this.ahp$transitTimer > 0) {
@@ -467,9 +480,18 @@ public abstract class PlayerEntityMixin extends LivingEntity implements PlayerEn
                         int delay = newWorld.getRandom().nextBetween(1, 5);
 
                         this.adorablehamsterpets$scheduledTasks.add(new ScheduledTask(currentWorldTime + delay, () -> {
+                            if (!ahp$inTransitHamsters.contains(nbt)) return;
+                            if (self.getWorld() != newWorld || !self.isAlive() || self.isRemoved()) {
+                                ahp$transitTimer = 15;
+                                return;
+                            }
                             HamsterEntity newHamster = ModEntities.HAMSTER.get().create(newWorld);
-                            if (newHamster != null) {
-                                newHamster.readNbt(nbt);
+                            if (newHamster == null) {
+                                ahp$transitTimer = 20;
+                                return;
+                            }
+                            if (nbt.containsUuid("UUID")) {
+                                newHamster.readNbt(nbt.copy());
                                 newHamster.clearDistressForTeleportRescue();
 
                                 // --- Determine Target Position ---
@@ -508,8 +530,11 @@ public abstract class PlayerEntityMixin extends LivingEntity implements PlayerEn
 
                                 // Prevent flight animation upon spawning
                                 newHamster.setFallFlyImmunityTicks(20);
-
-                                newWorld.spawnEntity(newHamster);
+                                if (!HamsterTransfers.spawn(newWorld, newHamster)) {
+                                    ahp$transitTimer = 20;
+                                    return;
+                                }
+                                ahp$inTransitHamsters.remove(nbt);
 
                                 // --- Sledgehammer Server/Client Sync 2 ---
                                 // Force explicit delayed positional update
@@ -522,7 +547,6 @@ public abstract class PlayerEntityMixin extends LivingEntity implements PlayerEn
                             }
                         }));
                     }
-                    this.ahp$inTransitHamsters.clear();
                 }
             }
         }
@@ -533,19 +557,22 @@ public abstract class PlayerEntityMixin extends LivingEntity implements PlayerEn
                 this.ahp$pettingTimer--;
             }
 
-            if (this.ahp$pettingTimer <= 0 && self.isAlive()) {
-                // Swish sound when player places hamster back down
-                world.playSound(
-                        null,
-                        self.getBlockPos(),
-                        ModSounds.HAMSTER_SWISH.get(),
-                        SoundCategory.NEUTRAL,
-                        0.1f,
-                        1.0f + world.getRandom().nextFloat() * 0.5f
-                );
+            if (ahp$pettingTimer <= 0 && self.isAlive()) {
+                HamsterEntity pet = HamsterNbtUtil.createFromNbt((ServerWorld) world, self, ahp$pettingHamster);
+                if (pet == null && ahp$transfers.isUnreadableLegacySlot(HamsterTransfers.PETTING, ahp$pettingHamster)) {
+                    ahp$pettingHamster = new NbtCompound();
+                } else if (ahp$transfers.alreadyReleased(self, HamsterTransfers.PETTING, ahp$pettingHamster)
+                        || (pet != null && ahp$transfers.restore(self, pet, HamsterTransfers.PETTING)
+                        && HamsterShoulderUtil.release((ServerWorld) world, self, pet, false, false, HamsterTransfers.PETTING))) {
+                    ahp$pettingHamster = new NbtCompound();
+                    ahp$transfers.finish(self, HamsterTransfers.PETTING);
 
-                HamsterEntity.spawnFromNbt((ServerWorld) world, self, this.ahp$pettingHamster, false, false);
-                this.ahp$pettingHamster = new NbtCompound();
+                    // Swish sound when player places hamster back down
+                    world.playSound(null, self.getBlockPos(), ModSounds.HAMSTER_SWISH.get(), SoundCategory.NEUTRAL,
+                            0.1f, 1.0f + world.getRandom().nextFloat() * 0.5f);
+                } else {
+                    ahp$pettingTimer = 20;
+                }
             }
         }
 
@@ -950,12 +977,14 @@ public abstract class PlayerEntityMixin extends LivingEntity implements PlayerEn
 
         // Validate entity creation before altering state
         HamsterEntity hamster = HamsterNbtUtil.createFromNbt((ServerWorld) world, self, shoulderNbt);
-        if (hamster == null) {
-            this.setShoulderHamster(locationToProcess, new NbtCompound());
-            if (config.dismountOrder.get() == DismountOrder.LIFO) this.adorablehamsterpets$mountOrderQueue.pollLast();
-            else this.adorablehamsterpets$mountOrderQueue.pollFirst();
+        if ((hamster == null && ahp$transfers.isUnreadableLegacySlot(locationToProcess.name(), shoulderNbt))
+                || ahp$transfers.alreadyReleased(self, locationToProcess.name(), shoulderNbt)) {
+            ahp$transfers.finish(self, locationToProcess.name());
+            HamsterInteractionUtil.removeSlotFromDismountQueue(self, locationToProcess);
+            setShoulderHamster(locationToProcess, new NbtCompound());
             return;
         }
+        if (hamster == null || !ahp$transfers.restore(self, hamster, locationToProcess.name())) return;
 
         // --- 2. Tree Heist Trigger ---
         // If looking at valid block, check for heist start
@@ -978,10 +1007,13 @@ public abstract class PlayerEntityMixin extends LivingEntity implements PlayerEn
                         NbtCompound fullNbt = new NbtCompound();
                         hamster.writeNbt(fullNbt);
 
+                        searcher.setPosition(hitPos.toCenterPos());
+                        if (!ahp$transfers.stage(self, locationToProcess.name(), searcher)) return;
                         searcher.initializeSearch(hitPos, scanResult, fullNbt);
                         searcher.setForcedExitPos(hitPos); // Apply Precision Exit
 
-                        world.spawnEntity(searcher);
+                        if (!searcher.spawnOrConfirmRelease()) return;
+                        ahp$transfers.finish(self, locationToProcess.name());
 
                         // Clear Data
                         if (config.dismountOrder.get() == DismountOrder.LIFO)
@@ -1176,11 +1208,14 @@ public abstract class PlayerEntityMixin extends LivingEntity implements PlayerEn
 
         // Validate entity creation before altering state
         HamsterEntity hamster = HamsterNbtUtil.createFromNbt((ServerWorld) world, self, shoulderNbt);
-        if (hamster == null) {
-            this.setShoulderHamster(locationToProcess, new NbtCompound());
+        if ((hamster == null && ahp$transfers.isUnreadableLegacySlot(locationToProcess.name(), shoulderNbt))
+                || ahp$transfers.alreadyReleased(self, locationToProcess.name(), shoulderNbt)) {
+            ahp$transfers.finish(self, locationToProcess.name());
             HamsterInteractionUtil.removeSlotFromDismountQueue(self, locationToProcess);
+            setShoulderHamster(locationToProcess, new NbtCompound());
             return;
         }
+        if (hamster == null || !ahp$transfers.restore(self, hamster, locationToProcess.name())) return;
 
         // --- 2. Tree Heist Trigger ---
         // If looking at oak leaves, check for heist start
@@ -1204,8 +1239,11 @@ public abstract class PlayerEntityMixin extends LivingEntity implements PlayerEn
                         NbtCompound fullNbt = new NbtCompound();
                         hamster.writeNbt(fullNbt);
 
+                        searcher.setPosition(hitPos.toCenterPos());
+                        if (!ahp$transfers.stage(self, locationToProcess.name(), searcher)) return;
                         searcher.initializeSearch(hitPos, scanResult, fullNbt);
-                        world.spawnEntity(searcher);
+                        if (!searcher.spawnOrConfirmRelease()) return;
+                        ahp$transfers.finish(self, locationToProcess.name());
 
                         // Clear Data
                         HamsterInteractionUtil.removeSlotFromDismountQueue(self, locationToProcess);
@@ -1261,12 +1299,14 @@ public abstract class PlayerEntityMixin extends LivingEntity implements PlayerEn
             Vec3d lookVec = self.getRotationVec(1.0f);
             Vec3d throwVec = new Vec3d(lookVec.x, lookVec.y + 0.1f, lookVec.z).normalize();
             projectile.setVelocity(throwVec.multiply(throwSpeed));
+            projectile.setTransfer(ahp$transfers.copy(locationToProcess.name()));
+            if (!ahp$transfers.stage(self, locationToProcess.name(), projectile)) return;
+            if (!world.spawnEntity(projectile) || projectile.isRemoved()) return;
 
             // Clean up original NBT slot
+            ahp$transfers.finish(self, locationToProcess.name());
             HamsterInteractionUtil.removeSlotFromDismountQueue(self, locationToProcess);
             this.setShoulderHamster(locationToProcess, new NbtCompound());
-
-            world.spawnEntity(projectile);
 
             world.playSound(null, self.getX(), self.getY(), self.getZ(), ModSounds.HAMSTER_THROW.get(), SoundCategory.PLAYERS, 1.0f, 1.0f);
             // Delayed celebration squeak
@@ -1282,11 +1322,11 @@ public abstract class PlayerEntityMixin extends LivingEntity implements PlayerEn
         }
 
         // --- 4. Finalize Dismount ---
+        if (!HamsterShoulderUtil.release((ServerWorld) world, self, hamster,
+                this.adorablehamsterpets$isDiamondAlertConditionMet, true, locationToProcess.name())) return;
+        ahp$transfers.finish(self, locationToProcess.name());
         HamsterInteractionUtil.removeSlotFromDismountQueue(self, locationToProcess);
-
         this.setShoulderHamster(locationToProcess, new NbtCompound());
-
-        HamsterEntity.spawnFromNbt((ServerWorld) world, self, shoulderNbt, this.adorablehamsterpets$isDiamondAlertConditionMet, true);
         this.adorablehamsterpets$isDiamondAlertConditionMet = false;
 
         world.playSound(null, self.getBlockPos(), ModSounds.HAMSTER_DISMOUNT.get(), SoundCategory.PLAYERS, 0.7f, 1.0f + random.nextFloat() * 0.2f);
@@ -1422,6 +1462,7 @@ public abstract class PlayerEntityMixin extends LivingEntity implements PlayerEn
             // Strict distance check to prevent remote manipulation
             if (hamster.squaredDistanceTo(self) > 64.0) return;
 
+            if (!ahp$transfers.capture(self, hamster, HamsterTransfers.PETTING)) return;
             this.ahp$pettingHamster = HamsterNbtUtil.saveToHamsterState(hamster).toNbt();
             this.ahp$pettingTimer = 200; // 10 seconds for petting
 
@@ -1511,6 +1552,8 @@ public abstract class PlayerEntityMixin extends LivingEntity implements PlayerEn
 
         // Pocket them
         for (HamsterEntity hamster : toRescue) {
+            // Leave the hamster with its jukebox until the disc is out
+            if (RedomesticateCompat.capture((PlayerEntity) (Object) this, hamster) == null) continue;
             NbtCompound nbt = new NbtCompound();
             hamster.writeNbt(nbt); // Save complete state
             this.ahp$inTransitHamsters.add(nbt);

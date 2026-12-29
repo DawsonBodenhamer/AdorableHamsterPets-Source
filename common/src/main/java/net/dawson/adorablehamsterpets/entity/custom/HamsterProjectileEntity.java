@@ -10,6 +10,8 @@ import net.dawson.adorablehamsterpets.flute.FlutePerformanceManager;
 import net.dawson.adorablehamsterpets.item.ModItems;
 import net.dawson.adorablehamsterpets.sound.ModSounds;
 import net.dawson.adorablehamsterpets.util.HamsterNbtUtil;
+import net.dawson.adorablehamsterpets.util.HamsterState;
+import net.dawson.adorablehamsterpets.util.HamsterTransfers;
 import net.dawson.adorablehamsterpets.util.HamsterPhysicsUtil;
 import net.dawson.adorablehamsterpets.util.ParticleEffectsUtil;
 import net.dawson.adorablehamsterpets.util.TreeHeistUtil;
@@ -56,6 +58,36 @@ public class HamsterProjectileEntity extends ThrownEntity {
      * ────────────────────────────────────────────────────────────────────────────*/
 
     public static final TrackedData<NbtCompound> HAMSTER_DATA = DataTracker.registerData(HamsterProjectileEntity.class, TrackedDataHandlerRegistry.NBT_COMPOUND);
+    private NbtCompound transfer = new NbtCompound();
+    private boolean pendingRelease;
+    private int retryTicks;
+
+    public boolean carriesTransfer(UUID move) {
+        return transfer.containsUuid("Move") && move.equals(transfer.getUuid("Move"));
+    }
+
+    public void setTransfer(NbtCompound data) {
+        transfer = data.copy();
+    }
+
+    private HamsterEntity restorePassenger(ServerWorld world, PlayerEntity owner) {
+        HamsterEntity hamster = HamsterNbtUtil.createFromNbt(world, owner, getHamsterData());
+        if (hamster == null || world.getEntity(hamster.getUuid()) != null) return null;
+        if (transfer.isEmpty()) return hamster;
+        if (!transfer.containsUuid("Owner")) return null;
+        if (owner == null) hamster.setOwnerUuid(transfer.getUuid("Owner"));
+        return HamsterTransfers.restore(transfer, hamster, hamster.getOwnerUuid()) ? hamster : null;
+    }
+
+    private void deferRelease() {
+        if (transfer.isEmpty() && HamsterState.fromNbt(getHamsterData().copy()).isEmpty()) {
+            discard();
+            return;
+        }
+        pendingRelease = true;
+        setVelocity(Vec3d.ZERO);
+        setNoGravity(true);
+    }
 
     /* ──────────────────────────────────────────────────────────────────────────────
      *        Instance Fields
@@ -83,6 +115,16 @@ public class HamsterProjectileEntity extends ThrownEntity {
 
     @Override
     public void tick() {
+        if (pendingRelease && getWorld() instanceof ServerWorld world) {
+            if (retryTicks++ % 20 == 0) {
+                HamsterEntity pet = restorePassenger(world, getOwner() instanceof PlayerEntity player ? player : null);
+                if (pet != null) {
+                    pet.setPosition(getPos());
+                    if (HamsterTransfers.spawn(world, pet)) discard();
+                }
+            }
+            return;
+        }
         // --- Custom Collision Check ---
         // Used for non-solid heistable blocks (e.g. Dynamic Trees mod)
         if (!this.getWorld().isClient()) {
@@ -165,12 +207,16 @@ public class HamsterProjectileEntity extends ThrownEntity {
     public void writeCustomDataToNbt(NbtCompound nbt) {
         super.writeCustomDataToNbt(nbt);
         nbt.put("HamsterData", this.getHamsterData());
+        if (!transfer.isEmpty()) nbt.put("AHPTransfer", transfer.copy());
+        if (pendingRelease) nbt.putBoolean("AHPPendingRelease", true);
         nbt.putBoolean("HasPlayedIncomingSound", this.hasPlayedIncomingSound);
     }
 
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
+        transfer = HamsterTransfers.readRecord(nbt, "AHPTransfer");
+        pendingRelease = nbt.getBoolean("AHPPendingRelease");
         if (nbt.contains("HamsterData", 10)) { // 10 = Compound
             this.setHamsterData(nbt.getCompound("HamsterData"));
         }
@@ -223,98 +269,104 @@ public class HamsterProjectileEntity extends ThrownEntity {
         PlayerEntity ownerPlayer = this.getOwner() instanceof PlayerEntity p ? p : null;
 
         if (!hamsterNbt.isEmpty()) {
-            HamsterEntity hamster = HamsterNbtUtil.createFromNbt((ServerWorld) this.getWorld(), ownerPlayer, hamsterNbt);
-            if (hamster != null) {
-                boolean playEffects = false;
-                SoundEvent impactSound = SoundEvents.ENTITY_GENERIC_SMALL_FALL; // Fallback
+            HamsterEntity hamster = restorePassenger((ServerWorld) getWorld(), ownerPlayer);
+            if (hamster == null) {
+                deferRelease();
+                return;
+            }
+            boolean playEffects = false;
+            SoundEvent impactSound = SoundEvents.ENTITY_GENERIC_SMALL_FALL; // Fallback
 
-                // Create DamageSource where thrown hamster is attacker
-                DamageSource damageSource = hamster.getDamageSources().mobAttack(hamster);
+            // Create DamageSource where thrown hamster is attacker
+            DamageSource damageSource = hamster.getDamageSources().mobAttack(hamster);
 
-                if (hitEntity instanceof ArmorStandEntity) {
-                    playEffects = true;
-                    impactSound = ModSounds.getDynamicEntitySound(hitEntity, false, damageSource);
-                } else if (hitEntity instanceof LivingEntity livingHit && this.getOwner() != null) {
+            if (hitEntity instanceof ArmorStandEntity) {
+                playEffects = true;
+                impactSound = ModSounds.getDynamicEntitySound(hitEntity, false, damageSource);
+            } else if (hitEntity instanceof LivingEntity livingHit && this.getOwner() != null) {
 
-                    float damageAmount = HamsterPhysicsUtil.calculateThrowDamage(hamster, hamster.getArmorStack());
-                    boolean damaged = livingHit.damage(damageSource, damageAmount); // Hamster is damage source
+                float damageAmount = HamsterPhysicsUtil.calculateThrowDamage(hamster, hamster.getArmorStack());
+                boolean damaged = livingHit.damage(damageSource, damageAmount); // Hamster is damage source
 
-                    if (damaged) {
-                        boolean isDeath = livingHit.isDead() || livingHit.getHealth() <= 0.0f;
-                        impactSound = ModSounds.getDynamicEntitySound(hitEntity, isDeath, damageSource);
+                if (damaged) {
+                    boolean isDeath = livingHit.isDead() || livingHit.getHealth() <= 0.0f;
+                    impactSound = ModSounds.getDynamicEntitySound(hitEntity, isDeath, damageSource);
 
-                        // Music Disc Drop Logic
-                        // Charged creeper deaths drop Cheese unless every ritual condition passes
-                        if (isDeath && livingHit instanceof CreeperEntity creeper) {
-                            UUID throwerUuid = ownerPlayer == null ? null : ownerPlayer.getUuid();
-                            UUID qualifiedRescuerUuid = hamster.getFluteProgressState().getQualifiedRescuerUuid();
-                            boolean calmedByNormalRiff = FlutePerformanceManager.isAffectedByNormalRiff(creeper);
-                            AcornMusicDiscRewardPolicy.Outcome rewardOutcome;
+                    // Music Disc Drop Logic
+                    // Charged creeper deaths drop Cheese unless every ritual condition passes
+                    if (isDeath && livingHit instanceof CreeperEntity creeper) {
+                        UUID throwerUuid = ownerPlayer == null ? null : ownerPlayer.getUuid();
+                        UUID qualifiedRescuerUuid = hamster.getFluteProgressState().getQualifiedRescuerUuid();
+                        boolean calmedByNormalRiff = FlutePerformanceManager.isAffectedByNormalRiff(creeper);
+                        AcornMusicDiscRewardPolicy.Outcome rewardOutcome;
 
-                            synchronized (hamster.getFluteProgressState()) {
-                                rewardOutcome = AcornMusicDiscRewardPolicy.evaluate(
-                                        true,
-                                        creeper.shouldRenderOverlay(),
-                                        calmedByNormalRiff,
-                                        throwerUuid,
-                                        qualifiedRescuerUuid,
-                                        hamster.getFluteProgressState().hasAvailableRewardFor(throwerUuid));
-                                if (rewardOutcome == AcornMusicDiscRewardPolicy.Outcome.ACORN_DISC
-                                        && !hamster.getFluteProgressState().consumeReward(throwerUuid)) {
-                                    // Preserve ordinary charged-creeper drop if consumption loses race
-                                    rewardOutcome = AcornMusicDiscRewardPolicy.Outcome.CHEESE_DISC;
-                                }
-                            }
-
-                            if (rewardOutcome == AcornMusicDiscRewardPolicy.Outcome.ACORN_DISC) {
-                                ItemScatterer.spawn(
-                                        this.getWorld(),
-                                        creeper.getX(),
-                                        creeper.getY(),
-                                        creeper.getZ(),
-                                        new ItemStack(ModItems.MUSIC_DISC_ACORN.get()));
-                                if (ownerPlayer instanceof ServerPlayerEntity thrower) {
-                                    ModCriteria.ACORN_MUSIC_DISC.trigger(thrower);
-                                }
-                            } else if (rewardOutcome == AcornMusicDiscRewardPolicy.Outcome.CHEESE_DISC) {
-                                ItemScatterer.spawn(
-                                        this.getWorld(),
-                                        creeper.getX(),
-                                        creeper.getY(),
-                                        creeper.getZ(),
-                                        new ItemStack(ModItems.MUSIC_DISC_CHEESE.get()));
+                        synchronized (hamster.getFluteProgressState()) {
+                            rewardOutcome = AcornMusicDiscRewardPolicy.evaluate(
+                                    true,
+                                    creeper.shouldRenderOverlay(),
+                                    calmedByNormalRiff,
+                                    throwerUuid,
+                                    qualifiedRescuerUuid,
+                                    hamster.getFluteProgressState().hasAvailableRewardFor(throwerUuid));
+                            if (rewardOutcome == AcornMusicDiscRewardPolicy.Outcome.ACORN_DISC
+                                    && !hamster.getFluteProgressState().consumeReward(throwerUuid)) {
+                                // Preserve ordinary charged-creeper drop if consumption loses race
+                                rewardOutcome = AcornMusicDiscRewardPolicy.Outcome.CHEESE_DISC;
                             }
                         }
 
-                        // Apply damage
-                        livingHit.addStatusEffect(new StatusEffectInstance(StatusEffects.NAUSEA, 20, 0, false, false, false));
-
-                        // Calculate knockback direction based on velocity
-                        Vec3d currentVel = this.getVelocity();
-                        double knockbackStrength = 0.5;
-
-                        // Apply knockback
-                        livingHit.takeKnockback(knockbackStrength, -currentVel.x, -currentVel.z);
-                        playEffects = true;
+                        if (rewardOutcome == AcornMusicDiscRewardPolicy.Outcome.ACORN_DISC) {
+                            ItemScatterer.spawn(
+                                    this.getWorld(),
+                                    creeper.getX(),
+                                    creeper.getY(),
+                                    creeper.getZ(),
+                                    new ItemStack(ModItems.MUSIC_DISC_ACORN.get()));
+                            if (ownerPlayer instanceof ServerPlayerEntity thrower) {
+                                ModCriteria.ACORN_MUSIC_DISC.trigger(thrower);
+                            }
+                        } else if (rewardOutcome == AcornMusicDiscRewardPolicy.Outcome.CHEESE_DISC) {
+                            ItemScatterer.spawn(
+                                    this.getWorld(),
+                                    creeper.getX(),
+                                    creeper.getY(),
+                                    creeper.getZ(),
+                                    new ItemStack(ModItems.MUSIC_DISC_CHEESE.get()));
+                        }
                     }
-                } else {
+
+                    // Apply damage
+                    livingHit.addStatusEffect(new StatusEffectInstance(StatusEffects.NAUSEA, 20, 0, false, false, false));
+
+                    // Calculate knockback direction based on velocity
+                    Vec3d currentVel = this.getVelocity();
+                    double knockbackStrength = 0.5;
+
+                    // Apply knockback
+                    livingHit.takeKnockback(knockbackStrength, -currentVel.x, -currentVel.z);
                     playEffects = true;
-                    impactSound = ModSounds.getDynamicEntitySound(hitEntity, false, damageSource);
                 }
+            } else {
+                playEffects = true;
+                impactSound = ModSounds.getDynamicEntitySound(hitEntity, false, damageSource);
+            }
 
-                if (playEffects) {
-                    // Temporarily give unspawned hamster the projectile's position so SFX works
-                    hamster.setPosition(this.getPos());
-                    // Feedback
-                    HamsterPhysicsUtil.broadcastImpactSound(hamster, impactSound, 1.0f);
-                    HamsterPhysicsUtil.broadcastImpactSound(hamster, ModSounds.HAMSTER_IMPACT.get(), 1.0f);
-                    ParticleEffectsUtil.spawnParticles(this.getWorld(), new Vec3d(this.getX(), this.getY() + this.getHeight() / 2.0, this.getZ()), ParticleTypes.POOF, 50, new Vec3d(0.4, 0.4, 0.4), 0.1);
-                }
+            if (playEffects) {
+                // Temporarily give unspawned hamster the projectile's position so SFX works
+                hamster.setPosition(this.getPos());
+                // Feedback
+                HamsterPhysicsUtil.broadcastImpactSound(hamster, impactSound, 1.0f);
+                HamsterPhysicsUtil.broadcastImpactSound(hamster, ModSounds.HAMSTER_IMPACT.get(), 1.0f);
+                ParticleEffectsUtil.spawnParticles(this.getWorld(), new Vec3d(this.getX(), this.getY() + this.getHeight() / 2.0, this.getZ()), ParticleTypes.POOF, 50, new Vec3d(0.4, 0.4, 0.4), 0.1);
+            }
 
-                Vec3d impactPos = this.getPos();
+            Vec3d impactPos = this.getPos();
 
-                // Pass null for face & state since impacting an entity
-                HamsterPhysicsUtil.finalizeImpact(hamster, this.getVelocity(), impactPos, null, null);
+            // Pass null for face & state since impacting an entity
+            HamsterPhysicsUtil.finalizeImpact(hamster, this.getVelocity(), impactPos, null, null);
+            if (((ServerWorld) getWorld()).getEntity(hamster.getUuid()) != hamster) {
+                deferRelease();
+                return;
             }
         }
         this.discard();
@@ -329,37 +381,46 @@ public class HamsterProjectileEntity extends ThrownEntity {
         PlayerEntity ownerPlayer = this.getOwner() instanceof PlayerEntity p ? p : null;
 
         if (!hamsterNbt.isEmpty()) {
-            HamsterEntity hamster = HamsterNbtUtil.createFromNbt((ServerWorld) this.getWorld(), ownerPlayer, hamsterNbt);
-            if (hamster != null) {
-                BlockPos hitPos = blockHitResult.getBlockPos();
-                BlockState hitState = this.getWorld().getBlockState(hitPos);
+            HamsterEntity hamster = restorePassenger((ServerWorld) getWorld(), ownerPlayer);
+            if (hamster == null) {
+                deferRelease();
+                return;
+            }
+            BlockPos hitPos = blockHitResult.getBlockPos();
+            BlockState hitState = this.getWorld().getBlockState(hitPos);
 
-                if (TreeHeistUtil.isValidHeistStartBlock(hitState)) {
-                    // 1. Scan first to identify the tree anchor
-                    TreeHeistUtil.TreeScanResult scanResult = TreeHeistUtil.scanForTree(this.getWorld(), hitPos);
+            if (TreeHeistUtil.isValidHeistStartBlock(hitState)) {
+                // 1. Scan first to identify the tree anchor
+                TreeHeistUtil.TreeScanResult scanResult = TreeHeistUtil.scanForTree(this.getWorld(), hitPos);
 
-                    // 2. Check occupancy
-                    if (HamsterTreeSearcherEntity.isBlockOccupied(this.getWorld(), scanResult.treeId())) {
-                        // Tree is busy
-                        if (ownerPlayer != null) {
-                            ownerPlayer.sendMessage(Text.translatable("message.adorablehamsterpets.tree_heist_occupied").formatted(Formatting.RED), true);
-                        }
-                        fallbackBlockHit(blockHitResult, hamster);
-                    } else {
-                        // Tree is free. Start Heist
-                        hamster.triggerLeafPopEffects(hitPos, true);
-                        HamsterTreeSearcherEntity searcher = ModEntities.HAMSTER_TREE_SEARCHER.get().create(this.getWorld());
-                        if (searcher != null) {
-                            NbtCompound fullNbt = new NbtCompound();
-                            hamster.writeNbt(fullNbt); // Use writeNbt to capture full entity state (Owner, Attributes, etc.)
-                            // Pass already-calculated scan result
-                            searcher.initializeSearch(hitPos, scanResult, fullNbt);
-                            this.getWorld().spawnEntity(searcher);
+                // 2. Check occupancy
+                if (HamsterTreeSearcherEntity.isBlockOccupied(this.getWorld(), scanResult.treeId())) {
+                    // Tree is busy
+                    if (ownerPlayer != null) {
+                        ownerPlayer.sendMessage(Text.translatable("message.adorablehamsterpets.tree_heist_occupied").formatted(Formatting.RED), true);
+                    }
+                    fallbackBlockHit(blockHitResult, hamster);
+                } else {
+                    // Tree is free. Start Heist
+                    hamster.triggerLeafPopEffects(hitPos, true);
+                    HamsterTreeSearcherEntity searcher = ModEntities.HAMSTER_TREE_SEARCHER.get().create(this.getWorld());
+                    if (searcher != null) {
+                        NbtCompound fullNbt = new NbtCompound();
+                        hamster.writeNbt(fullNbt); // Use writeNbt to capture full entity state (Owner, Attributes, etc.)
+                        // Pass already-calculated scan result
+                        searcher.initializeSearch(hitPos, scanResult, fullNbt);
+                        if (searcher.spawnOrConfirmRelease()) {
+                            discard();
+                            return;
                         }
                     }
-                } else {
-                    fallbackBlockHit(blockHitResult, hamster);
                 }
+            } else {
+                fallbackBlockHit(blockHitResult, hamster);
+            }
+            if (((ServerWorld) getWorld()).getEntity(hamster.getUuid()) != hamster) {
+                deferRelease();
+                return;
             }
         }
         this.discard();

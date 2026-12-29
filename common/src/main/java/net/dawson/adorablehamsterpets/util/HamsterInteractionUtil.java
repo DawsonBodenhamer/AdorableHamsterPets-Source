@@ -846,6 +846,7 @@ public final class HamsterInteractionUtil {
 
         // --- Mounting Logic ---
         if (availableSlot != null) {
+            if (!HamsterTransfers.of(player).capture(player, hamster, availableSlot.name())) return;
             // Disable wander mode before saving
             hamster.setWanderModeActive(false);
 

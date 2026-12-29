@@ -9,9 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 # **The Compatibility Patch**
 
-NeoForge modpacks using The Aether and Curios can now launch without installing a separate Accessories mod. What a fantastic update. Very exciting.
+NeoForge modpacks using The Aether and Curios can now launch without installing a separate Accessories mod. Hamsters with Redomesticate collars can now get a shoulder ride without having to hand over their goodies.
 
 ### Fixed
+- **Redomesticate Compatibility**
+  - Hamsters keep their collars, enchantments and pet bed links through shoulder rides and petting. Eject any music disc before picking up a Disc Jockey hamster.
+- **Petting and Shoulder Rides**
+  - If you die while petting a hamster, it now rejoins you after you respawn.
+  - If a hamster can't hop down safely, it stays on your shoulder so you can try again.
 - **NeoForge 1.21.1 Accessories Compatibility**
   - Fixed a launch failure when using The Aether with Curios and no separate Accessories installation. Acorn Rings remain usable through Curios or Accessories slots.
 - **Dynamic Trees Compatibility**

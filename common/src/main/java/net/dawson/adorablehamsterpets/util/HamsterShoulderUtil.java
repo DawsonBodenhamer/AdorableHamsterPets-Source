@@ -35,11 +35,12 @@ public final class HamsterShoulderUtil {
             boolean forceStand) {
         // --- Restore Hamster State ---
         HamsterEntity hamster = HamsterNbtUtil.createFromNbt(world, player, nbt);
-        if (hamster == null) {
-            return;
-        }
+        if (hamster != null) release(world, player, hamster, wasDiamondAlertActive, forceStand, null);
+    }
 
-        if (forceStand) {
+    public static boolean release(ServerWorld world, PlayerEntity player, HamsterEntity hamster,
+                                  boolean wasDiamondAlertActive, boolean forceStand, String slot) {
+        if (forceStand && !hamster.isKnockedOut()) {
             hamster.setSitting(false, true);
         }
 
@@ -89,11 +90,13 @@ public final class HamsterShoulderUtil {
                 });
 
         // --- Complete World Restoration ---
-        world.spawnEntityAndPassengers(hamster);
+        if (slot != null && !HamsterTransfers.of(player).stage(player, slot, hamster)) return false;
+        if (!HamsterTransfers.spawn(world, hamster)) return false;
         AdorableHamsterPets.LOGGER.debug(
                 "[HamsterEntity] Spawned Hamster ID {} from NBT data near Player {}.",
                 hamster.getId(),
                 player.getName().getString());
+        return true;
     }
 
     // --- Player-Initiated Throwing ---
