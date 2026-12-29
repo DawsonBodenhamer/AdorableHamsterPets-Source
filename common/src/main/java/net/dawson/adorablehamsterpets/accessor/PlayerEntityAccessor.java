@@ -2,6 +2,7 @@ package net.dawson.adorablehamsterpets.accessor;
 
 import net.dawson.adorablehamsterpets.client.state.ClientShoulderHamsterData;
 import net.dawson.adorablehamsterpets.entity.ShoulderLocation;
+import net.dawson.adorablehamsterpets.util.HamsterTransfers;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
@@ -18,6 +19,10 @@ import java.util.UUID;
 public interface PlayerEntityAccessor {
     int ahp$getLastRandomMessageIndex(String context);
     void ahp$setLastRandomMessageIndex(String context, int index);
+
+    HamsterTransfers ahp$getTransfers();
+    void ahp$transferPettingTo(PlayerEntityAccessor replacement);
+    boolean ahp$receivePetting(NbtCompound data);
 
     NbtCompound getShoulderHamster(ShoulderLocation location);
     void setShoulderHamster(ShoulderLocation location, NbtCompound nbt);

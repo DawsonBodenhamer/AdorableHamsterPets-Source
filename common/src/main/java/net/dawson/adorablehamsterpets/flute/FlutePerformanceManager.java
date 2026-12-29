@@ -12,6 +12,7 @@ import net.dawson.adorablehamsterpets.sound.ModSounds.TimedSound;
 import net.dawson.adorablehamsterpets.util.DistantSoundUtil;
 import net.dawson.adorablehamsterpets.util.EntityTargetingUtil;
 import net.dawson.adorablehamsterpets.util.HamsterInteractionUtil;
+import net.dawson.adorablehamsterpets.util.RedomesticateCompat;
 import net.dawson.adorablehamsterpets.util.HamsterMovementUtil;
 import net.dawson.adorablehamsterpets.util.HamsterNbtUtil;
 import net.dawson.adorablehamsterpets.util.HamsterState;
@@ -127,6 +128,8 @@ public final class FlutePerformanceManager {
             player.sendMessage(Text.translatable("message.adorablehamsterpets.shoulder_occupied"), true);
             return true;
         }
+
+        if (target != null && RedomesticateCompat.capture(player, target) == null) return true;
 
         // Set after the bail-outs so feedback-only attempts don't eat the cooldown
         if (antiSpamCooldownTicks > 0) {

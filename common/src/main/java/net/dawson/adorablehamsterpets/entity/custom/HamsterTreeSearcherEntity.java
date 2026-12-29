@@ -10,6 +10,7 @@ import net.dawson.adorablehamsterpets.item.ModItems;
 import net.dawson.adorablehamsterpets.particles.ModParticles;
 import net.dawson.adorablehamsterpets.sound.ModSounds;
 import net.dawson.adorablehamsterpets.util.HamsterInventoryUtil;
+import net.dawson.adorablehamsterpets.util.HamsterTransfers;
 import net.dawson.adorablehamsterpets.util.ParticleEffectsUtil;
 import net.dawson.adorablehamsterpets.util.TreeHeistUtil;
 import net.minecraft.entity.EntityType;
@@ -57,6 +58,20 @@ public class HamsterTreeSearcherEntity extends HamsterAbstractHiddenEntity {
 
     public HamsterTreeSearcherEntity(EntityType<?> type, World world) {
         super(type, world);
+    }
+
+    public boolean carriesTransfer(UUID move) {
+        return hamsterNbt.containsUuid("AHPTransferId") && move.equals(hamsterNbt.getUuid("AHPTransferId"));
+    }
+
+    public boolean spawnOrConfirmRelease() {
+        // A bare trunk ends the heist during initialization
+        if (validLeafPositions.isEmpty()) {
+            return isRemoved() && getWorld() instanceof ServerWorld world
+                    && hamsterNbt.containsUuid("UUID")
+                    && world.getEntity(hamsterNbt.getUuid("UUID")) instanceof HamsterEntity;
+        }
+        return getWorld().spawnEntity(this) && !isRemoved();
     }
 
     public void initializeSearch(BlockPos startPos, TreeHeistUtil.TreeScanResult scanResult, NbtCompound originalHamsterNbt) {
@@ -401,7 +416,10 @@ public class HamsterTreeSearcherEntity extends HamsterAbstractHiddenEntity {
                 }
             }
 
-            serverWorld.spawnEntityAndPassengers(newHamster);
+            if (!HamsterTransfers.spawn(serverWorld, newHamster)) {
+                searchTimer = 20;
+                return;
+            }
 
             // --- Shared Audio & Visuals ---
             // Trigger effects at the block the hamster exits from, not the one it spawns in

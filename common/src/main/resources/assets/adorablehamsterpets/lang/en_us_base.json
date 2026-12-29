@@ -368,6 +368,8 @@
   "message.adorablehamsterpets.tree_heist_start_low": "Your hamster searches the same tree repeatedly. It will soon be depleted of acorns.",
   "message.adorablehamsterpets.tree_heist_exhausted": "This tree is empty. Your hamster wants to try searching a new area.",
   "message.adorablehamsterpets.tree_heist_occupied": "Another hamster is already searching this tree.",
+  "message.adorablehamsterpets.eject_disc": "Eject the music disc before picking up this hamster.",
+  "message.adorablehamsterpets.transfer_unavailable": "This hamster can’t be picked up safely right now.",
   "message.adorablehamsterpets.tree_heist_history_reset": "The forest's memory has been wiped. Happy foraging.",
   "message.adorablehamsterpets.precision_tree_heist_started": "Precision Tree Heist initiated!",
   "message.adorablehamsterpets.precision_tree_heist_exit_direction_set": "Precision Tree Heist exit direction set.",

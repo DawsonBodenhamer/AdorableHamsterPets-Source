@@ -30,6 +30,7 @@ import net.dawson.adorablehamsterpets.screen.ModScreenHandlers;
 import net.dawson.adorablehamsterpets.sound.ModSounds;
 import net.dawson.adorablehamsterpets.util.HamsterBedUtil;
 import net.dawson.adorablehamsterpets.util.HamsterNbtUtil;
+import net.dawson.adorablehamsterpets.util.HamsterTransfers;
 import net.dawson.adorablehamsterpets.util.GuidebookProgressUtil;
 import net.dawson.adorablehamsterpets.util.HamsterPlacementUtil;
 import net.dawson.adorablehamsterpets.util.AcornRingUtil;
@@ -238,10 +239,15 @@ public class AdorableHamsterPets {
 		AcornRingUtil.defer(newPlayer, null);
 		PlayerEntityAccessor oldPlayerAccessor = (PlayerEntityAccessor) oldPlayer;
 		PlayerEntityAccessor newPlayerAccessor = (PlayerEntityAccessor) newPlayer;
+		if (!oldPlayer.getUuid().equals(newPlayer.getUuid())) return;
+		oldPlayerAccessor.ahp$transferPettingTo(newPlayerAccessor);
 
 		// --- 1. Transfer Transient & Tracking Data ---
 		newPlayerAccessor.ahp$getInTransitHamsters().addAll(oldPlayerAccessor.ahp$getInTransitHamsters());
-		newPlayerAccessor.ahp$setTransitTimer(oldPlayerAccessor.ahp$getTransitTimer());
+		if (!oldPlayerAccessor.ahp$getInTransitHamsters().isEmpty()) {
+			newPlayerAccessor.ahp$setTransitTimer(Math.max(1, oldPlayerAccessor.ahp$getTransitTimer()));
+			oldPlayerAccessor.ahp$getInTransitHamsters().clear();
+		}
 		newPlayerAccessor.ahp$setSupporterCrownTheme(oldPlayerAccessor.ahp$getSupporterCrownTheme());
 
 		// --- 2. Handle "Keep on Shoulder" Scenario ---
@@ -250,7 +256,7 @@ public class AdorableHamsterPets {
 			for (ShoulderLocation location : ShoulderLocation.values()) {
 				NbtCompound shoulderNbt = oldPlayerAccessor.getShoulderHamster(location);
 				if (!shoulderNbt.isEmpty()) {
-					newPlayerAccessor.setShoulderHamster(location, shoulderNbt);
+					HamsterTransfers.transferShoulder(oldPlayer, newPlayer, location, shoulderNbt);
 					AdorableHamsterPets.LOGGER.debug("Player {} respawned with 'Keep on Shoulder' enabled. Transferring {} hamster to new entity.", newPlayer.getName().getString(), location);
 				}
 			}
@@ -270,7 +276,10 @@ public class AdorableHamsterPets {
 			// Modify NBT to set the knocked-out state before spawning
 			NbtCompound modifiedNbt = HamsterNbtUtil.setKnockedOutInNbt(shoulderNbt);
 			HamsterEntity hamster = HamsterNbtUtil.createFromNbt(world, oldPlayer, modifiedNbt);
-			if (hamster == null) continue;
+			if (hamster == null || !HamsterTransfers.of(oldPlayer).restore(oldPlayer, hamster, location.name())) {
+				HamsterTransfers.transferShoulder(oldPlayer, newPlayer, location, modifiedNbt);
+				continue;
+			}
 
 			BlockPos finalSpawnPos = null;
 			ServerWorld targetWorld = world;
@@ -333,7 +342,14 @@ public class AdorableHamsterPets {
 			}
 
 			// Spawn the entity in the correct world
-			targetWorld.spawnEntityAndPassengers(hamster);
+			if (!HamsterTransfers.of(oldPlayer).stage(oldPlayer, location.name(), hamster)
+					|| !HamsterTransfers.spawn(targetWorld, hamster)) {
+				HamsterTransfers.transferShoulder(oldPlayer, newPlayer, location, modifiedNbt);
+				continue;
+			}
+			HamsterTransfers.of(oldPlayer).finish(oldPlayer, location.name());
+			oldPlayerAccessor.adorablehamsterpets$getMountOrderQueue().remove(location);
+			oldPlayerAccessor.setShoulderHamster(location, new NbtCompound());
 
 			// Randomize the Yaw so they don't all face the exact same direction
 			float randomYaw = targetWorld.random.nextFloat() * 360.0F;
@@ -342,7 +358,6 @@ public class AdorableHamsterPets {
 
 			AdorableHamsterPets.LOGGER.debug("Player {} died. Spawning {} hamster at {} in target world {}.", oldPlayer.getName().getString(), location, finalSpawnPos, targetWorld.getRegistryKey().getValue());
 		}
-		// By not transferring any data to newPlayer, they will respawn with empty shoulders.
 	}
 
 	/**
