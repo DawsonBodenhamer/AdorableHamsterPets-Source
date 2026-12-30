@@ -1,6 +1,8 @@
 package net.dawson.adorablehamsterpets.util;
 
+import dev.architectury.networking.NetworkManager;
 import net.dawson.adorablehamsterpets.AdorableHamsterPets;
+import net.dawson.adorablehamsterpets.networking.payload.HamsterShiverPayload;
 import net.dawson.adorablehamsterpets.config.Configs;
 import net.dawson.adorablehamsterpets.entity.custom.HamsterEntity;
 import net.dawson.adorablehamsterpets.entity.custom.RedstoneFeverState;
@@ -366,22 +368,30 @@ public final class RedstoneFeverUtil {
                 peakTime += tremorPeriodTicks;
                 triggerTime = peakTime - selectedSound.clipPeakOffsetTicks() + SHIVER_SOUND_ALIGNMENT_OFFSET_TICKS;
             }
-            long triggerTick = (long) Math.ceil(triggerTime);
+            // Allow enough lead time for either recording to reach the same tremor peak
+            double lead = ModSounds.HAMSTER_SHIVER_TIMED_SOUNDS.stream()
+                    .mapToDouble(ModSounds.TimedSound::clipPeakOffsetTicks).max().orElseThrow();
+            long triggerTick = (long) Math.ceil(peakTime + SHIVER_SOUND_ALIGNMENT_OFFSET_TICKS - lead);
             state.scheduleShiver(
                     selectedSound.sound().get(),
                     durationTicks,
                     triggerTick,
-                    (long) Math.ceil(peakTime),
+                    peakTime,
                     selectedSound.clipPeakOffsetTicks(),
                     0.95D + hamster.getRandom().nextDouble() * 0.1D);
         }
 
         RedstoneFeverState.ShiverSchedule schedule = state.getScheduledShiver();
         if (schedule != null && worldTime >= schedule.triggerTick()) {
-            hamster.playSound(
-                    schedule.sound(),
-                    0.03F,
-                    (float) (hamster.getSoundPitch() * schedule.pitchMultiplier()));
+            if (!hamster.isSilent() && hamster.getWorld() instanceof ServerWorld world) {
+                HamsterShiverPayload cue = new HamsterShiverPayload(
+                        hamster.getId(), schedule.sound().getId(), schedule.peakTick() + SHIVER_SOUND_ALIGNMENT_OFFSET_TICKS,
+                        (float) (hamster.getSoundPitch() * schedule.pitchMultiplier()));
+                double range = schedule.sound().getDistanceToTravel(0.03F);
+                for (var player : world.getPlayers()) {
+                    if (player.squaredDistanceTo(hamster) < range * range) NetworkManager.sendToPlayer(player, cue);
+                }
+            }
             state.clearScheduledShiver();
             state.setShiverPeakArmed(false);
         }

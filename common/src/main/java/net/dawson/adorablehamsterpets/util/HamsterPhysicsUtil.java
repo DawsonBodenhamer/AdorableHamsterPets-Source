@@ -1,6 +1,7 @@
 package net.dawson.adorablehamsterpets.util;
 
 import dev.architectury.networking.NetworkManager;
+import net.dawson.adorablehamsterpets.sound.HamsterAudio;
 import net.dawson.adorablehamsterpets.AdorableHamsterPets;
 import net.dawson.adorablehamsterpets.config.Configs;
 import net.dawson.adorablehamsterpets.entity.custom.HamsterEntity;
@@ -160,11 +161,11 @@ public final class HamsterPhysicsUtil {
 
                 volume = MathHelper.clamp(volume, 0.10F, 1.0F);
 
-                NetworkManager.sendToPlayer(player, new PlayDistantSoundPayload(sound.getId(), volume, pitch));
+                NetworkManager.sendToPlayer(player, new PlayDistantSoundPayload(HamsterAudio.borrowed(sound).getId(), volume, pitch));
 
                 if (armorSound != null) {
                     float armorVolume = Math.min(1.0f, volume * 0.5f);
-                    NetworkManager.sendToPlayer(player, new PlayDistantSoundPayload(armorSound.getId(), armorVolume, armorPitch));
+                    NetworkManager.sendToPlayer(player, new PlayDistantSoundPayload(HamsterAudio.borrowed(armorSound).getId(), armorVolume, armorPitch));
                 }
             }
         }

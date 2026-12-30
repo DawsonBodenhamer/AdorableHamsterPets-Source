@@ -1,5 +1,6 @@
 package net.dawson.adorablehamsterpets.entity.AI;
 
+import net.dawson.adorablehamsterpets.sound.HamsterAudio;
 import net.dawson.adorablehamsterpets.config.ConfigDataCache;
 import net.dawson.adorablehamsterpets.config.Configs;
 import net.dawson.adorablehamsterpets.entity.ModEntities;
@@ -262,7 +263,7 @@ public class HamsterHideAndSeekGoal extends Goal {
                                     0.0
                             );
 
-                            SoundEvent sound = ModSounds.getDynamicBlockSound(state);
+                            SoundEvent sound = HamsterAudio.borrowed(ModSounds.getDynamicBlockSound(state));
                             serverWorld.playSound(null, this.targetBlock, sound, SoundCategory.NEUTRAL, 1.0F, 0.8F);
                         }
                     }

@@ -4,6 +4,7 @@ import net.dawson.adorablehamsterpets.entity.custom.HamsterEntity;
 import net.dawson.adorablehamsterpets.sound.ModSounds;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.entity.Entity;
+import net.minecraft.sound.SoundCategory;
 
 import java.util.HashMap;
 import java.util.Iterator;
@@ -65,6 +66,7 @@ public final class HamsterFeverBreathingSoundManager {
         while (iterator.hasNext()) {
             HamsterFeverBreathingSoundInstance sound = iterator.next().getValue();
             if (sound.isDone()
+                    || !HamsterMixer.enabled(sound.getId(), SoundCategory.NEUTRAL)
                     || !sound.shouldRemainActive()
                     || !sound.belongsTo(client.world)
                     || !client.getSoundManager().isPlaying(sound)) {
@@ -84,10 +86,9 @@ public final class HamsterFeverBreathingSoundManager {
             client.getSoundManager().stop(activeSound);
         }
 
-        HamsterFeverBreathingSoundInstance newSound = new HamsterFeverBreathingSoundInstance(
-                hamster,
-                ModSounds.getRandomTimedBreathingSound(hamster.getRandom())
-        );
+        ModSounds.TimedSound clip = HamsterMixer.nextBreath();
+        if (clip == null || !HamsterMixer.enabled(clip.sound().getId(), SoundCategory.NEUTRAL)) return;
+        HamsterFeverBreathingSoundInstance newSound = new HamsterFeverBreathingSoundInstance(hamster, clip);
         this.activeSounds.put(hamster.getUuid(), newSound);
         client.getSoundManager().play(newSound);
     }

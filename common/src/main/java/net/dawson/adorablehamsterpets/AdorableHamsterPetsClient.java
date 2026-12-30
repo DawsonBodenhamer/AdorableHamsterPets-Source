@@ -31,6 +31,8 @@ import net.dawson.adorablehamsterpets.client.particle.PixieDustParticleTheme;
 import net.dawson.adorablehamsterpets.client.perk.PlayerPerkManager;
 import net.dawson.adorablehamsterpets.client.render.BlockJiggleManager;
 import net.dawson.adorablehamsterpets.client.sound.DistantSoundManager;
+import net.dawson.adorablehamsterpets.client.sound.HamsterMixer;
+import net.dawson.adorablehamsterpets.client.sound.HamsterSoundScreen;
 import net.dawson.adorablehamsterpets.client.sound.HamsterFeverBreathingSoundManager;
 import net.dawson.adorablehamsterpets.client.sound.HamsterTreeLoopSoundInstance;
 import net.dawson.adorablehamsterpets.client.state.ClientShoulderHamsterData;
@@ -146,6 +148,8 @@ public class AdorableHamsterPetsClient {
      * Screen Events, Tick Events, and Keybind Interactions.
      */
     public static void init() {
+        HamsterMixer.init();
+        AhpMainConfig.setSoundScreen(HamsterSoundScreen::open);
         // --- Block Render Types ---
         RenderTypeRegistry.register(RenderLayer.getCutout(),
                 ModBlocks.GREEN_BEANS_CROP.get(),
@@ -237,7 +241,8 @@ public class AdorableHamsterPetsClient {
                     // Audio
                     HamsterTreeLoopSoundInstance existingSound = activeTreeSounds.get(hider.getId());
 
-                    if (existingSound == null || existingSound.isDone()) {
+                    if ((existingSound == null || existingSound.isDone() || !client.getSoundManager().isPlaying(existingSound))
+                            && HamsterMixer.enabled(ModSounds.HAMSTER_ACORN_SEARCH_LOOP.getId(), SoundCategory.NEUTRAL)) {
                         HamsterTreeLoopSoundInstance newSound = new HamsterTreeLoopSoundInstance(hider);
                         client.getSoundManager().play(newSound);
                         activeTreeSounds.put(hider.getId(), newSound);
@@ -1137,6 +1142,13 @@ public class AdorableHamsterPetsClient {
     public static void handlePlayDistantSound(PlayDistantSoundPayload payload) {
         MinecraftClient client = MinecraftClient.getInstance();
         DistantSoundManager.INSTANCE.handlePlay(client, payload);
+    }
+
+    /**
+     * Aligns the listener's shiver recording with the server's tremor timing.
+     */
+    public static void handleShiver(HamsterShiverPayload payload) {
+        HamsterMixer.playShiver(payload);
     }
 
     /**

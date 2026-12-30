@@ -1,5 +1,6 @@
 package net.dawson.adorablehamsterpets.entity.AI;
 
+import net.dawson.adorablehamsterpets.sound.HamsterAudio;
 import net.dawson.adorablehamsterpets.config.Configs;
 import net.dawson.adorablehamsterpets.entity.custom.HamsterEntity;
 import net.dawson.adorablehamsterpets.sound.ModSounds;
@@ -324,7 +325,7 @@ public class HamsterInterHamsterTagGoal extends Goal {
                     if (partner != null) partner.tagGameWon = true;
 
                     // Feedback
-                    this.hamster.getWorld().playSound(null, this.hamster.getBlockPos(), ModSounds.HAMSTER_DING.get(), SoundCategory.NEUTRAL, 0.4F, this.hamster.getSoundPitch());
+                    this.hamster.getWorld().playSound(null, this.hamster.getBlockPos(), HamsterAudio.borrowed(ModSounds.HAMSTER_DING.get()), SoundCategory.NEUTRAL, 0.4F, this.hamster.getSoundPitch());
                     SoundEvent contactSound = ModSounds.getRandomSoundFrom(ModSounds.HAMSTER_SCRATCH_SOUNDS, hamster.getRandom());
                     if (contactSound != null) {
                         hamster.playSound(contactSound, 1.0f, hamster.getSoundPitch());

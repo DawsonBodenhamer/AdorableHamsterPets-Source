@@ -22,6 +22,8 @@
     "accessor.LivingEntityInvoker"
   ],
   "client": [
+    "client.HamsterSoundSystemMixin",
+    "client.HamsterVoiceMixin",
     "client.GuiBookLandingMixin",
     "client.GuiButtonEntryMixin",
     "client.GuiBookEntryListMixin",

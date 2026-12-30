@@ -175,7 +175,7 @@ public record TimedSound(RegistrySupplier<SoundEvent> sound, double durationSeco
     public static final RegistrySupplier<SoundEvent> HAMSTER_SCRATCH4 = registerSoundEvent("hamster_scratch4");
 
     // --- Shocked Sounds ---
-    public static final RegistrySupplier<SoundEvent> ALARM_ORCHESTRA_HIT = registerSoundEvent("alarm_orchestra_hit");
+    public static final RegistrySupplier<SoundEvent> ALARM_ORCHESTRA_HIT = registerHamsterSound("alarm_orchestra_hit");
     public static final RegistrySupplier<SoundEvent> HAMSTER_SHOCKED = registerSoundEvent("hamster_shocked");
 
     // --- Affection Sounds ---
@@ -184,9 +184,9 @@ public record TimedSound(RegistrySupplier<SoundEvent> sound, double durationSeco
     public static final RegistrySupplier<SoundEvent> HAMSTER_AFFECTION3 = registerSoundEvent("hamster_affection3");
 
     // --- Diamond Sparkle Sounds ---
-    public static final RegistrySupplier<SoundEvent> DIAMOND_SPARKLE1 = registerSoundEvent("diamond_sparkle1");
-    public static final RegistrySupplier<SoundEvent> DIAMOND_SPARKLE2 = registerSoundEvent("diamond_sparkle2");
-    public static final RegistrySupplier<SoundEvent> DIAMOND_SPARKLE3 = registerSoundEvent("diamond_sparkle3");
+    public static final RegistrySupplier<SoundEvent> DIAMOND_SPARKLE1 = registerHamsterSound("diamond_sparkle1");
+    public static final RegistrySupplier<SoundEvent> DIAMOND_SPARKLE2 = registerHamsterSound("diamond_sparkle2");
+    public static final RegistrySupplier<SoundEvent> DIAMOND_SPARKLE3 = registerHamsterSound("diamond_sparkle3");
 
     // --- Pounce Sound ---
     public static final RegistrySupplier<SoundEvent> HAMSTER_DIAMOND_POUNCE = registerSoundEvent("hamster_diamond_pounce");
@@ -255,26 +255,26 @@ public record TimedSound(RegistrySupplier<SoundEvent> sound, double durationSeco
     public static final RegistrySupplier<SoundEvent> HAMSTER_HEAD_SHAKE_FAST = registerSoundEvent("hamster_head_shake_fast");
 
     // --- Sound Lists ---
-    public static final List<RegistrySupplier<SoundEvent>> HAMSTER_ATTACK_SOUNDS = List.of(
+    public static final List<RegistrySupplier<SoundEvent>> HAMSTER_ATTACK_SOUNDS = HamsterAudio.pool(
             HAMSTER_ATTACK1, HAMSTER_ATTACK2, HAMSTER_ATTACK3, HAMSTER_ATTACK4
     );
-    public static final List<RegistrySupplier<SoundEvent>> HAMSTER_SNORT_SOUNDS = List.of(
+    public static final List<RegistrySupplier<SoundEvent>> HAMSTER_SNORT_SOUNDS = HamsterAudio.pool(
             HAMSTER_SNORT1, HAMSTER_SNORT2, HAMSTER_SNORT3, HAMSTER_SNORT4, HAMSTER_SNORT5
     );
-    public static final List<RegistrySupplier<SoundEvent>> HAMSTER_HISS_SOUNDS = List.of(
+    public static final List<RegistrySupplier<SoundEvent>> HAMSTER_HISS_SOUNDS = HamsterAudio.pool(
             HAMSTER_HISS1, HAMSTER_HISS2, HAMSTER_HISS3, HAMSTER_HISS4, HAMSTER_HISS5
     );
-    public static final List<RegistrySupplier<SoundEvent>> HAMSTER_SHIVER_SOUNDS = List.of(
+    public static final List<RegistrySupplier<SoundEvent>> HAMSTER_SHIVER_SOUNDS = HamsterAudio.pool(
             HAMSTER_SHIVER1, HAMSTER_SHIVER2
     );
     public static final List<TimedSound> HAMSTER_SHIVER_TIMED_SOUNDS = List.of(
             new TimedSound(HAMSTER_SHIVER1, 1.0D, 4.0D),
             new TimedSound(HAMSTER_SHIVER2, 1.0D, 4.2D)
     );
-    public static final List<RegistrySupplier<SoundEvent>> HAMSTER_SNEEZE_SOUNDS = List.of(
+    public static final List<RegistrySupplier<SoundEvent>> HAMSTER_SNEEZE_SOUNDS = HamsterAudio.pool(
             HAMSTER_SNEEZE1, HAMSTER_SNEEZE2
     );
-    public static final List<RegistrySupplier<SoundEvent>> HAMSTER_LABORED_BREATHING_SOUNDS = List.of(
+    public static final List<RegistrySupplier<SoundEvent>> HAMSTER_LABORED_BREATHING_SOUNDS = HamsterAudio.pool(
             HAMSTER_LABORED_BREATHING_LOOP1, HAMSTER_LABORED_BREATHING_LOOP2
     );
     public static final List<TimedSound> HAMSTER_LABORED_BREATHING_TIMED_SOUNDS = List.of(
@@ -292,67 +292,67 @@ public record TimedSound(RegistrySupplier<SoundEvent> sound, double durationSeco
             new TimedSound(ACORN_FLUTE_RIFF8, AcornFluteSoundSpec.RIFF_DURATIONS_SECONDS.get(7), 0.0D));
     public static final TimedSound ACORN_FLUTE_CHIFF_TIMED =
             new TimedSound(ACORN_FLUTE_CHIFF, AcornFluteSoundSpec.CHIFF_DURATION_SECONDS, 0.0D);
-    public static final List<RegistrySupplier<SoundEvent>> HAMSTER_IDLE_SOUNDS = List.of(
+    public static final List<RegistrySupplier<SoundEvent>> HAMSTER_IDLE_SOUNDS = HamsterAudio.pool(
             HAMSTER_IDLE1, HAMSTER_IDLE2, HAMSTER_IDLE3, HAMSTER_IDLE4, HAMSTER_IDLE5,
             HAMSTER_IDLE6, HAMSTER_IDLE7, HAMSTER_IDLE8, HAMSTER_IDLE9, HAMSTER_IDLE10, HAMSTER_IDLE11
     );
-    public static final List<RegistrySupplier<SoundEvent>> HAMSTER_SLEEP_SOUNDS = List.of(
+    public static final List<RegistrySupplier<SoundEvent>> HAMSTER_SLEEP_SOUNDS = HamsterAudio.pool(
             HAMSTER_SLEEP1, HAMSTER_SLEEP2, HAMSTER_SLEEP3, HAMSTER_SLEEP4, HAMSTER_SLEEP5,
             HAMSTER_SLEEP6, HAMSTER_SLEEP7, HAMSTER_SLEEP8, HAMSTER_SLEEP9
     );
-    public static final List<RegistrySupplier<SoundEvent>> HAMSTER_HURT_SOUNDS = List.of(
+    public static final List<RegistrySupplier<SoundEvent>> HAMSTER_HURT_SOUNDS = HamsterAudio.pool(
             HAMSTER_HURT1, HAMSTER_HURT2, HAMSTER_HURT3, HAMSTER_HURT4, HAMSTER_HURT5,
             HAMSTER_HURT6, HAMSTER_HURT7, HAMSTER_HURT8, HAMSTER_HURT9, HAMSTER_HURT10
     );
-    public static final List<RegistrySupplier<SoundEvent>> HAMSTER_DEATH_SOUNDS = List.of(
+    public static final List<RegistrySupplier<SoundEvent>> HAMSTER_DEATH_SOUNDS = HamsterAudio.pool(
             HAMSTER_DEATH1, HAMSTER_DEATH2, HAMSTER_DEATH3, HAMSTER_DEATH4
     );
-    public static final List<RegistrySupplier<SoundEvent>> HAMSTER_BEG_SOUNDS = List.of(
+    public static final List<RegistrySupplier<SoundEvent>> HAMSTER_BEG_SOUNDS = HamsterAudio.pool(
             HAMSTER_BEG1, HAMSTER_BEG2, HAMSTER_BEG3, HAMSTER_BEG4, HAMSTER_BEG5
     );
-    public static final List<RegistrySupplier<SoundEvent>> HAMSTER_CREEPER_DETECT_SOUNDS = List.of(
+    public static final List<RegistrySupplier<SoundEvent>> HAMSTER_CREEPER_DETECT_SOUNDS = HamsterAudio.pool(
             HAMSTER_CREEPER_DETECT1, HAMSTER_CREEPER_DETECT2, HAMSTER_CREEPER_DETECT3, HAMSTER_CREEPER_DETECT4
     );
-    public static final List<RegistrySupplier<SoundEvent>> HAMSTER_DIAMOND_SNIFF_SOUNDS = List.of(
+    public static final List<RegistrySupplier<SoundEvent>> HAMSTER_DIAMOND_SNIFF_SOUNDS = HamsterAudio.pool(
             HAMSTER_SNIFF1, HAMSTER_SNIFF2, HAMSTER_SNIFF3, HAMSTER_SNIFF4
     );
-    public static final List<RegistrySupplier<SoundEvent>> HAMSTER_CELEBRATE_SOUNDS = List.of(
+    public static final List<RegistrySupplier<SoundEvent>> HAMSTER_CELEBRATE_SOUNDS = HamsterAudio.pool(
             HAMSTER_CELEBRATE1, HAMSTER_CELEBRATE2, HAMSTER_CELEBRATE3, HAMSTER_CELEBRATE4
     );
-    public static final List<RegistrySupplier<SoundEvent>> HAMSTER_FLYING_SOUNDS = List.of(
+    public static final List<RegistrySupplier<SoundEvent>> HAMSTER_FLYING_SOUNDS = HamsterAudio.pool(
             HAMSTER_WOW, HAMSTER_AIRBORNE_CELEBRATION
     );
-    public static final List<RegistrySupplier<SoundEvent>> HAMSTER_WAKE_UP_SOUNDS = List.of(
+    public static final List<RegistrySupplier<SoundEvent>> HAMSTER_WAKE_UP_SOUNDS = HamsterAudio.pool(
             HAMSTER_WAKE_UP1, HAMSTER_WAKE_UP2, HAMSTER_WAKE_UP3
     );
     public static final List<RegistrySupplier<SoundEvent>> CHEESE_EAT_SOUNDS = List.of(
             CHEESE_EAT1, CHEESE_EAT2, CHEESE_EAT3
     );
-    public static final List<RegistrySupplier<SoundEvent>> HAMSTER_SHOULDER_MOUNT_SOUNDS = List.of(
+    public static final List<RegistrySupplier<SoundEvent>> HAMSTER_SHOULDER_MOUNT_SOUNDS = HamsterAudio.pool(
             HAMSTER_MOUNT1, HAMSTER_MOUNT2, HAMSTER_MOUNT3
     );
-    public static final List<RegistrySupplier<SoundEvent>> HAMSTER_SCRATCH_SOUNDS = List.of(
+    public static final List<RegistrySupplier<SoundEvent>> HAMSTER_SCRATCH_SOUNDS = HamsterAudio.pool(
             HAMSTER_SCRATCH1, HAMSTER_SCRATCH2, HAMSTER_SCRATCH3, HAMSTER_SCRATCH4
     );
-    public static final List<RegistrySupplier<SoundEvent>> HAMSTER_BOUNCE_SOUNDS = List.of(
+    public static final List<RegistrySupplier<SoundEvent>> HAMSTER_BOUNCE_SOUNDS = HamsterAudio.pool(
             HAMSTER_BOUNCE
     );
-    public static final List<RegistrySupplier<SoundEvent>> HAMSTER_AFFECTION_SOUNDS = List.of(
+    public static final List<RegistrySupplier<SoundEvent>> HAMSTER_AFFECTION_SOUNDS = HamsterAudio.pool(
             HAMSTER_AFFECTION1, HAMSTER_AFFECTION2, HAMSTER_AFFECTION3
     );
-    public static final List<RegistrySupplier<SoundEvent>> DIAMOND_SPARKLE_SOUNDS = List.of(
+    public static final List<RegistrySupplier<SoundEvent>> DIAMOND_SPARKLE_SOUNDS = HamsterAudio.pool(
             DIAMOND_SPARKLE1, DIAMOND_SPARKLE2, DIAMOND_SPARKLE3
     );
     public static final List<RegistrySupplier<SoundEvent>> CROWN_SPARKLE_SOUNDS = List.of(
             MAGIC_SPARKLING1, MAGIC_SPARKLING2, MAGIC_SPARKLING3, MAGIC_SPARKLING4, MAGIC_SPARKLING5
     );
-    public static final List<RegistrySupplier<SoundEvent>> HAMSTER_SHOULDER_IMPACT_SOUNDS = List.of(
+    public static final List<RegistrySupplier<SoundEvent>> HAMSTER_SHOULDER_IMPACT_SOUNDS = HamsterAudio.pool(
             HAMSTER_SHOULDER_IMPACT1, HAMSTER_SHOULDER_IMPACT2, HAMSTER_SHOULDER_IMPACT3
     );
-    public static final List<RegistrySupplier<SoundEvent>> HAMSTER_BED_LEAVES_RUSTLE_SOUNDS = List.of(
+    public static final List<RegistrySupplier<SoundEvent>> HAMSTER_BED_LEAVES_RUSTLE_SOUNDS = HamsterAudio.pool(
             HAMSTER_BED_LEAVES_RUSTLE1, HAMSTER_BED_LEAVES_RUSTLE2, HAMSTER_BED_LEAVES_RUSTLE3
     );
-    public static final List<RegistrySupplier<SoundEvent>> HAMSTER_WATER_SWISH_SOUNDS = List.of(
+    public static final List<RegistrySupplier<SoundEvent>> HAMSTER_WATER_SWISH_SOUNDS = HamsterAudio.pool(
             HAMSTER_WATER_SWISH1, HAMSTER_WATER_SWISH2, HAMSTER_WATER_SWISH3, HAMSTER_WATER_SWISH4,
             HAMSTER_WATER_SWISH5, HAMSTER_WATER_SWISH6, HAMSTER_WATER_SWISH7
     );
@@ -378,7 +378,7 @@ public record TimedSound(RegistrySupplier<SoundEvent> sound, double durationSeco
      */
     public static SoundEvent getDynamicItemSound(ItemStack stack) {
         if (stack.isEmpty()) {
-            return SoundEvents.BLOCK_WOOL_PLACE; // Fallback for safety
+            return HamsterAudio.borrowed(SoundEvents.BLOCK_WOOL_PLACE); // Fallback for safety
         }
         Item item = stack.getItem();
         String translationKey = item.getTranslationKey();
@@ -420,25 +420,25 @@ public record TimedSound(RegistrySupplier<SoundEvent> sound, double durationSeco
         }
         for (String keyword : stoneKeywords) {
             if (translationKey.contains(keyword)) {
-                return SoundEvents.BLOCK_STONE_PLACE; // "Scuff" (for stony items)
+                return HamsterAudio.borrowed(SoundEvents.BLOCK_STONE_PLACE); // "Scuff" (for stony items)
             }
         }
         for (String keyword : woodKeywords) {
             if (translationKey.contains(keyword)) {
-                return SoundEvents.BLOCK_WOOD_PLACE; // "Thud" (for wooden items)
+                return HamsterAudio.borrowed(SoundEvents.BLOCK_WOOD_PLACE); // "Thud" (for wooden items)
             }
         }
         for (String keyword : squishKeywords) {
             if (translationKey.contains(keyword)) {
-                return ModSounds.CHEESE_USE_SOUND.get(); // "Squish" (for wet/moist items)
+                return HamsterAudio.borrowed(ModSounds.CHEESE_USE_SOUND.get()); // "Squish" (for wet/moist items)
             }
         }
         if (item.getComponents().contains(DataComponentTypes.FOOD)) {
-            return SoundEvents.ENTITY_GENERIC_EAT; // "Crunch" (for food items)
+            return HamsterAudio.borrowed(SoundEvents.ENTITY_GENERIC_EAT); // "Crunch" (for food items)
         }
 
         // --- Fallback ---
-        return SoundEvents.BLOCK_WOOL_PLACE; // "Fump" (for generic/soft items)
+        return HamsterAudio.borrowed(SoundEvents.BLOCK_WOOL_PLACE); // "Fump" (for generic/soft items)
     }
 
     /**
@@ -449,7 +449,7 @@ public record TimedSound(RegistrySupplier<SoundEvent> sound, double durationSeco
      * @return The normalized volume multiplier.
      */
     public static float getDynamicSoundVolume(SoundEvent sound) {
-        return (sound == SoundEvents.ENTITY_GENERIC_EAT) ? 0.35f : 1.0f;
+        return HamsterAudio.original(sound.getId()).equals(SoundEvents.ENTITY_GENERIC_EAT.getId()) ? 0.35f : 1.0f;
     }
 
     /**
@@ -460,15 +460,12 @@ public record TimedSound(RegistrySupplier<SoundEvent> sound, double durationSeco
             AdorableHamsterPets.LOGGER.warn("Attempted to get random sound from empty or null list");
             return null;
         }
-        return sounds.get(random.nextInt(sounds.size())).get();
+        SoundEvent selected = sounds.get(random.nextInt(sounds.size())).get();
+        return HamsterAudio.fromPool(sounds, selected);
     }
 
     public static TimedSound getRandomTimedShiverSound(Random random) {
         return HAMSTER_SHIVER_TIMED_SOUNDS.get(random.nextInt(HAMSTER_SHIVER_TIMED_SOUNDS.size()));
-    }
-
-    public static TimedSound getRandomTimedBreathingSound(Random random) {
-        return HAMSTER_LABORED_BREATHING_TIMED_SOUNDS.get(random.nextInt(HAMSTER_LABORED_BREATHING_TIMED_SOUNDS.size()));
     }
 
     /**
@@ -508,6 +505,11 @@ public record TimedSound(RegistrySupplier<SoundEvent> sound, double durationSeco
     /* ──────────────────────────────────────────────────────────────────────────────
      *        Private Helpers
      * ────────────────────────────────────────────────────────────────────────────*/
+
+    private static RegistrySupplier<SoundEvent> registerHamsterSound(String name) {
+        HamsterAudio.register(Identifier.of(AdorableHamsterPets.MOD_ID, name));
+        return registerSoundEvent(name);
+    }
 
     private static RegistrySupplier<SoundEvent> registerSoundEvent(String name) {
         Identifier id = Identifier.of(AdorableHamsterPets.MOD_ID, name);

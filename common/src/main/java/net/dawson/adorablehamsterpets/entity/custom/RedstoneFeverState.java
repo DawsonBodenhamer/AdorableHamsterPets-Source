@@ -111,7 +111,7 @@ public final class RedstoneFeverState {
             SoundEvent sound,
             long durationTicks,
             long triggerTick,
-            long peakTick,
+            double peakTick,
             double clipPeakOffsetTicks,
             double pitchMultiplier) {
         this.scheduledShiver = new ShiverSchedule(
@@ -236,7 +236,7 @@ public final class RedstoneFeverState {
             SoundEvent sound,
             long durationTicks,
             long triggerTick,
-            long peakTick,
+            double peakTick,
             double clipPeakOffsetTicks,
             double pitchMultiplier) {}
 }

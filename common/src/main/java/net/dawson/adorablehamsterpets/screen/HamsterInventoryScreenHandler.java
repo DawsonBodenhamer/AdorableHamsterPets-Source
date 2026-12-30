@@ -1,5 +1,6 @@
 package net.dawson.adorablehamsterpets.screen;
 
+import net.dawson.adorablehamsterpets.sound.HamsterAudio;
 import net.dawson.adorablehamsterpets.entity.custom.HamsterEntity;
 import net.dawson.adorablehamsterpets.item.ModItems;
 import net.dawson.adorablehamsterpets.item.custom.HamsterArmorItem;
@@ -171,7 +172,7 @@ public class HamsterInventoryScreenHandler extends ScreenHandler {
                 if ((isArmorSlot || isBlingSlot) && this.hamsterEntityInstance != null && !this.hamsterEntityInstance.getWorld().isClient) {
                     RegistryEntry<SoundEvent> soundEntry = isArmorSlot ? SoundEvents.ITEM_ARMOR_EQUIP_WOLF : SoundEvents.ITEM_ARMOR_EQUIP_GENERIC;
                     // Play with unequip pitch (0.8f) and lower volume (0.4f)
-                    this.hamsterEntityInstance.playSound(soundEntry.value(), 0.4f, 0.8f);
+                    this.hamsterEntityInstance.playSound(HamsterAudio.borrowed(soundEntry.value()), 0.4f, 0.8f);
                 }
             }
             // --- Case 2: Transfer FROM Player TO Hamster ---

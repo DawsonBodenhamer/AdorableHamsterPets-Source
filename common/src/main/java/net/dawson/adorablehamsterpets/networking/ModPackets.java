@@ -39,6 +39,7 @@ public class ModPackets {
         NetworkManager.registerS2CPayloadType(PlayGuidebookEffectsPayload.ID, PlayGuidebookEffectsPayload.CODEC);
         NetworkManager.registerS2CPayloadType(SyncHamsterStatePayload.ID, SyncHamsterStatePayload.CODEC);
         NetworkManager.registerS2CPayloadType(SyncPettingStatePayload.ID, SyncPettingStatePayload.CODEC);
+        NetworkManager.registerS2CPayloadType(HamsterShiverPayload.ID, HamsterShiverPayload.CODEC);
         NetworkManager.registerS2CPayloadType(PlayDistantSoundPayload.ID, PlayDistantSoundPayload.CODEC);
         NetworkManager.registerS2CPayloadType(StopDistantSoundPayload.ID, StopDistantSoundPayload.CODEC);
         NetworkManager.registerS2CPayloadType(PlayShoulderMountSoundPayload.ID, PlayShoulderMountSoundPayload.CODEC);
@@ -329,6 +330,10 @@ public class ModPackets {
                         }
                     }
                 })
+        );
+
+        NetworkManager.registerReceiver(NetworkManager.Side.S2C, HamsterShiverPayload.ID, HamsterShiverPayload.CODEC,
+                (payload, context) -> context.queue(() -> AdorableHamsterPetsClient.handleShiver(payload))
         );
 
         NetworkManager.registerReceiver(NetworkManager.Side.S2C, PlayDistantSoundPayload.ID, PlayDistantSoundPayload.CODEC,
