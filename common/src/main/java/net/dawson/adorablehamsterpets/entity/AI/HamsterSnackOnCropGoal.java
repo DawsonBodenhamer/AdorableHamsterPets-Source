@@ -1,5 +1,6 @@
 package net.dawson.adorablehamsterpets.entity.AI;
 
+import net.dawson.adorablehamsterpets.sound.HamsterAudio;
 import net.dawson.adorablehamsterpets.AdorableHamsterPets;
 import net.dawson.adorablehamsterpets.config.ConfigDataCache;
 import net.dawson.adorablehamsterpets.config.Configs;
@@ -219,8 +220,8 @@ public class HamsterSnackOnCropGoal extends Goal {
                     HamsterHarvestUtil.harvestAndReplant((ServerWorld) this.world, this.targetCrop, state);
 
                     // Sound feedback
-                    this.world.playSound(null, this.targetCrop, ModSounds.getDynamicBlockSound(state), SoundCategory.BLOCKS, 1.0f, 1.0f);
-                    this.world.playSound(null, this.targetCrop, SoundEvents.BLOCK_AZALEA_LEAVES_BREAK, SoundCategory.BLOCKS, 1.2f, 1.2f);
+                    this.world.playSound(null, this.targetCrop, HamsterAudio.borrowed(ModSounds.getDynamicBlockSound(state)), SoundCategory.BLOCKS, 1.0f, 1.0f);
+                    this.world.playSound(null, this.targetCrop, HamsterAudio.borrowed(SoundEvents.BLOCK_AZALEA_LEAVES_BREAK), SoundCategory.BLOCKS, 1.2f, 1.2f);
 
                     if (!this.world.isClient()) {
                         ParticleEffectsUtil.spawnParticles(

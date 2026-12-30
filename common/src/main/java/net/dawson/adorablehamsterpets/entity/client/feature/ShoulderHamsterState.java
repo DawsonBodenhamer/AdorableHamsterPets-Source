@@ -4,6 +4,7 @@ import net.dawson.adorablehamsterpets.config.Configs;
 import net.dawson.adorablehamsterpets.config.ForcedShoulderState;
 import net.dawson.adorablehamsterpets.entity.ShoulderLocation;
 import net.dawson.adorablehamsterpets.entity.custom.HamsterEntity;
+import net.dawson.adorablehamsterpets.client.sound.HamsterMixer;
 import net.dawson.adorablehamsterpets.sound.ModSounds;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.sound.PositionedSoundInstance;
@@ -103,7 +104,7 @@ public class ShoulderHamsterState {
             } else if (this.random.nextInt(250) == 0) { // Average once every 12.5 seconds
                 MinecraftClient client = MinecraftClient.getInstance();
                 if (client.player != null) {
-                    SoundEvent idleSound = ModSounds.getRandomSoundFrom(ModSounds.HAMSTER_IDLE_SOUNDS, this.random);
+                    SoundEvent idleSound = HamsterMixer.choose(ModSounds.HAMSTER_IDLE_SOUNDS);
                     if (idleSound != null) {
                         client.getSoundManager().play(
                                 new PositionedSoundInstance(

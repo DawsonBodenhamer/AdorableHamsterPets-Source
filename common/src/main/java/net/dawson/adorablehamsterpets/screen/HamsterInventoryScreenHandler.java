@@ -1,5 +1,6 @@
 package net.dawson.adorablehamsterpets.screen;
 
+import net.dawson.adorablehamsterpets.sound.HamsterAudio;
 import net.dawson.adorablehamsterpets.entity.custom.HamsterEntity;
 import net.dawson.adorablehamsterpets.item.ModItems;
 import net.dawson.adorablehamsterpets.item.custom.HamsterArmorItem;
@@ -169,7 +170,7 @@ public class HamsterInventoryScreenHandler extends ScreenHandler {
                 // If the move was successful, manually trigger the unequip sound.
                 if ((isArmorSlot || isBlingSlot) && this.hamsterEntityInstance != null && !this.hamsterEntityInstance.getWorld().isClient) {
                     // 1.20.1: Use Generic equip sound for both (Wolf armor sound didn't exist here)
-                    SoundEvent soundEvent = SoundEvents.ITEM_ARMOR_EQUIP_GENERIC;
+                    SoundEvent soundEvent = HamsterAudio.borrowed(SoundEvents.ITEM_ARMOR_EQUIP_GENERIC);
                     // Play with unequip pitch (0.8f) and lower volume (0.4f)
                     this.hamsterEntityInstance.playSound(soundEvent, 0.4f, 0.8f);
                 }

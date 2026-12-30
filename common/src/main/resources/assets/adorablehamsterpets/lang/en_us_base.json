@@ -1,4 +1,18 @@
 {
+  "gui.adorablehamsterpets.sounds.title": "Hamster Sounds",
+  "gui.adorablehamsterpets.sounds.overall": "Overall Hamster Volume",
+  "gui.adorablehamsterpets.sounds.individual": "Individual Sounds",
+  "gui.adorablehamsterpets.sounds.search": "Search sounds…",
+  "gui.adorablehamsterpets.sounds.reset": "Reset",
+  "gui.adorablehamsterpets.sounds.reset_all_hint": "Hold Shift and click to reset all sounds.",
+  "gui.adorablehamsterpets.sounds.play": "Play",
+  "gui.adorablehamsterpets.sounds.overall_off": "You've silenced the entire species. Turn up Overall Volume to hear a preview.",
+  "gui.adorablehamsterpets.sounds.channel_off": "Minecraft has this one muted. Check Master Volume, Players and Friendly Creatures in Music & Sounds.",
+  "gui.adorablehamsterpets.sounds.missing": "I can't find this sound. Check your resource packs before you start moving the furniture.",
+  "gui.adorablehamsterpets.sounds.muted": "Play at 25% of Overall Volume. This sound stays muted in game.",
+  "gui.adorablehamsterpets.sounds.error": "Couldn’t save hamster sounds. Check the log.",
+  "gui.adorablehamsterpets.sounds.description": "Adjust all hamster sounds or destroy the one squeak that finally broke the camel's back.",
+
   "item.adorablehamsterpets.cucumber": "Cucumber",
   "item.adorablehamsterpets.cucumber_seeds": "Cucumber Seeds",
   "item.adorablehamsterpets.cucumber_crop": "Cucumber Crop",

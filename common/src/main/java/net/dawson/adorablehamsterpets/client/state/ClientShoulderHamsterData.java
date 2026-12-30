@@ -7,6 +7,7 @@ import net.dawson.adorablehamsterpets.entity.ModEntities;
 import net.dawson.adorablehamsterpets.entity.ShoulderLocation;
 import net.dawson.adorablehamsterpets.entity.client.feature.ShoulderHamsterState;
 import net.dawson.adorablehamsterpets.entity.custom.HamsterEntity;
+import net.dawson.adorablehamsterpets.client.sound.HamsterMixer;
 import net.dawson.adorablehamsterpets.sound.ModSounds;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
@@ -228,7 +229,7 @@ public class ClientShoulderHamsterData {
                         boolean shouldPlaySound = !(Configs.AHP_MAIN.silencePhysicsSoundsInFirstPerson && client.options.getPerspective().isFirstPerson());
 
                         if (shouldPlaySound) {
-                            SoundEvent impactSound = ModSounds.getRandomSoundFrom(ModSounds.HAMSTER_SHOULDER_IMPACT_SOUNDS, player.getRandom());
+                            SoundEvent impactSound = HamsterMixer.choose(ModSounds.HAMSTER_SHOULDER_IMPACT_SOUNDS);
                             if (impactSound != null) {
                                 client.getSoundManager().play(
                                         new PositionedSoundInstance(

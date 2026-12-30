@@ -7,9 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [3.7.1] - Unreleased
 
-# **The Compatibility Patch**
+# **The Slightly Overdue Patch**
 
-NeoForge modpacks using The Aether and Curios can now launch without installing a separate Accessories mod. Hamsters with Redomesticate collars can now get a shoulder ride without having to hand over their goodies.
+> *Hi.* I apologize for leaving you guys with unfixed bugs for so long. Life started lifing me pretty hard. More on that down below if you care.
+
+NeoForge modpacks using The Aether and Curios can now launch without installing a separate Accessories mod. Hamsters with Redomesticate collars can now get a shoulder ride without having to hand over their goodies, and you can now control the button volume for all hamster sounds individually.
+
+### Added
+- **Hamster Sound Mixer**
+  - Open **General Settings → Hamster Sounds** to adjust individual hamster sounds without quieting the other friendly creatures. You can even use a **Play** button beside each sound so you know which one you are modifying.
+  - If you fully mute a sound, it is removed from the potential pool of sounds. Your sound settings only affect what your player hears in multiplayer.
 
 ### Fixed
 - **Redomesticate Compatibility**
@@ -23,6 +30,21 @@ NeoForge modpacks using The Aether and Curios can now launch without installing 
   - Fixed hamsters bouncing off Dynamic Trees oak trunks and branches or flying through their leaves without starting a Tree Heist on Fabric.
 - **Acorn Ring Compatibility**
   - Fixed a dedicated-server ticking error that could occur when certain modded mobs spawned, including Buddies from No Man’s Land.
+
+>**P.S.**
+>
+>As I mentioned, life has been lifying me pretty aggressively lately. i.e., life has been extremely hard for me lately. Between that and my attempts to build a filmmaking career, I haven't had nearly as much time to devote to these little rodents as I would have liked. I'm sorry some of you have had to put up with these bugs for so long.
+>
+>I still have a ridiculous number of plans for this mod, including the massive Void Hamster Update that's already planned out, and I very much look forward to the day I can get back to making them happen.
+> 
+> I also recently discovered that a few of you have been quietly supporting me financially for months without me even realizing it. You guys have no idea how much that means to me. If that keeps up, I will eventually have enough to take a break from my other stuff and get you guys that update!
+> 
+>In the meantime, thank you for your patience and your generosity.
+>
+>I look forward to when I can make you guys some new stuff— I have so many plans for this mod that I still want to do!
+>
+>Adventurously,  
+>~ Dawson, aka The Scarlet Fox
 
 ## [3.7.0] - 2026-09-08
 

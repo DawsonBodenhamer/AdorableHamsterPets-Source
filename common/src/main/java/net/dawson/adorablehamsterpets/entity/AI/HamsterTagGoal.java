@@ -1,5 +1,6 @@
 package net.dawson.adorablehamsterpets.entity.AI;
 
+import net.dawson.adorablehamsterpets.sound.HamsterAudio;
 import net.dawson.adorablehamsterpets.accessor.PlayerEntityAccessor;
 import net.dawson.adorablehamsterpets.config.ConfigDataCache;
 import net.dawson.adorablehamsterpets.config.Configs;
@@ -133,7 +134,7 @@ public class HamsterTagGoal extends Goal {
                     if (startSound != null) {
                         this.hamster.playSound(startSound, 1.0f, 1.2f);
                     }
-                    this.hamster.getWorld().playSound(null, this.hamster.getBlockPos(), SoundEvents.ENTITY_PLAYER_LEVELUP, SoundCategory.NEUTRAL, 0.5f, 1.5f);
+                    this.hamster.getWorld().playSound(null, this.hamster.getBlockPos(), HamsterAudio.borrowed(SoundEvents.ENTITY_PLAYER_LEVELUP), SoundCategory.NEUTRAL, 0.5f, 1.5f);
                     ParticleEffectsUtil.spawnParticlesOnEntity(
                             this.hamster,
                             ParticleTypes.HEART,

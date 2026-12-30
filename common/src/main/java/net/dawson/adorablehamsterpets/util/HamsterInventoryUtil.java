@@ -1,5 +1,6 @@
 package net.dawson.adorablehamsterpets.util;
 
+import net.dawson.adorablehamsterpets.sound.HamsterAudio;
 import net.dawson.adorablehamsterpets.AdorableHamsterPets;
 import net.dawson.adorablehamsterpets.advancement.criterion.ModCriteria;
 import net.dawson.adorablehamsterpets.config.ConfigDataCache;
@@ -253,19 +254,19 @@ public final class HamsterInventoryUtil {
 
         if (slot == ARMOR_SLOT_INDEX) {
             if (wasEmpty && !isEmpty) {
-                hamster.playSound(SoundEvents.ITEM_ARMOR_EQUIP_GENERIC, 0.6f, 1.2f);
+                hamster.playSound(HamsterAudio.borrowed(SoundEvents.ITEM_ARMOR_EQUIP_GENERIC), 0.6f, 1.2f);
             } else if (!wasEmpty && isEmpty) {
-                hamster.playSound(SoundEvents.ITEM_ARMOR_EQUIP_GENERIC, 0.4f, 0.8f);
+                hamster.playSound(HamsterAudio.borrowed(SoundEvents.ITEM_ARMOR_EQUIP_GENERIC), 0.4f, 0.8f);
             } else if (!wasEmpty && !isEmpty) {
-                hamster.playSound(SoundEvents.ITEM_ARMOR_EQUIP_GENERIC, 0.6f, 1.2f);
+                hamster.playSound(HamsterAudio.borrowed(SoundEvents.ITEM_ARMOR_EQUIP_GENERIC), 0.6f, 1.2f);
             }
         } else if (slot == ACCESSORY_SLOT_INDEX) {
             if (wasEmpty && !isEmpty) {
-                hamster.playSound(SoundEvents.ITEM_ARMOR_EQUIP_GENERIC, 0.6f, 1.2f);
+                hamster.playSound(HamsterAudio.borrowed(SoundEvents.ITEM_ARMOR_EQUIP_GENERIC), 0.6f, 1.2f);
             } else if (!wasEmpty && isEmpty) {
-                hamster.playSound(SoundEvents.ITEM_ARMOR_EQUIP_GENERIC, 0.4f, 0.8f);
+                hamster.playSound(HamsterAudio.borrowed(SoundEvents.ITEM_ARMOR_EQUIP_GENERIC), 0.4f, 0.8f);
             } else if (!wasEmpty && !isEmpty) {
-                hamster.playSound(SoundEvents.ITEM_ARMOR_EQUIP_GENERIC, 0.6f, 1.2f);
+                hamster.playSound(HamsterAudio.borrowed(SoundEvents.ITEM_ARMOR_EQUIP_GENERIC), 0.6f, 1.2f);
             }
         }
     }

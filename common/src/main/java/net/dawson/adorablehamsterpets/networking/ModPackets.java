@@ -79,6 +79,11 @@ public class ModPackets {
     public record ShowGuidebookWarningS2CPacket() {}
     public record SpawnBeddingParticlesS2CPacket(BlockPos pos, Direction direction, WoodVariant variant) {}
     public record SyncHamsterStateS2CPacket(int entityId, NbtCompound data) {}
+    /**
+     * Carries the intended sound peak so each client can align its chosen recording with the same tremor.
+     */
+    public record HamsterShiverS2CPacket(int entityId, Identifier selected, double audioPeak, float pitch) {}
+
     public record StopDistantSoundS2CPacket(String sessionKey) {
         public StopDistantSoundS2CPacket(UUID sessionId) {
             this(sessionId != null ? sessionId.toString() : "");
@@ -661,6 +666,19 @@ public class ModPackets {
                                 client.player.setVelocity(packet.velocityX(), packet.velocityY(), packet.velocityZ());
                             }
                         })
+                )
+        );
+
+        CHANNEL.register(HamsterShiverS2CPacket.class,
+                (packet, buf) -> {
+                    buf.writeVarInt(packet.entityId());
+                    buf.writeIdentifier(packet.selected());
+                    buf.writeDouble(packet.audioPeak());
+                    buf.writeFloat(packet.pitch());
+                },
+                buf -> new HamsterShiverS2CPacket(buf.readVarInt(), buf.readIdentifier(), buf.readDouble(), buf.readFloat()),
+                (packet, context) -> context.get().queue(() ->
+                        EnvExecutor.runInEnv(Env.CLIENT, () -> () -> AdorableHamsterPetsClient.handleShiver(packet))
                 )
         );
     }

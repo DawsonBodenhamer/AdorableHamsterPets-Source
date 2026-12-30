@@ -31,6 +31,8 @@ import java.util.List;
 @Translatable.Desc("The command center for rodent-based chaos. Tweak physics, nerf cheese, and generally play god with small furry creatures.")
 public class AhpMainConfig extends Config {
 
+    private static Runnable openSounds = () -> {};
+
     public AhpMainConfig() {
         super(Identifier.of(AdorableHamsterPets.MOD_ID, "main"));
     }
@@ -39,6 +41,18 @@ public class AhpMainConfig extends Config {
     @NotNull
     public SaveType saveType() {
         return SaveType.SEPARATE;
+    }
+
+    @NonSync
+    @Translatable.Name("Hamster Sounds")
+    @Translatable.Desc("Adjust all hamster sounds or pick out the one squeak that finally did it.")
+    public ConfigAction hamsterSounds = new ConfigAction.Builder()
+            .title(Text.translatable("gui.adorablehamsterpets.sounds.title"))
+            .desc(Text.translatable("gui.adorablehamsterpets.sounds.description"))
+            .build(() -> openSounds.run());
+
+    public static void setSoundScreen(Runnable open) {
+        openSounds = open;
     }
 
     // --- Core Feature Toggles ---

@@ -2,6 +2,8 @@ package net.dawson.adorablehamsterpets.entity.client;
 
 import java.lang.Math;
 
+import net.dawson.adorablehamsterpets.client.sound.HamsterMixer;
+import net.dawson.adorablehamsterpets.sound.HamsterAudio;
 import net.dawson.adorablehamsterpets.AdorableHamsterPetsClient;
 import net.dawson.adorablehamsterpets.config.Configs;
 import net.dawson.adorablehamsterpets.entity.custom.HamsterEntity;
@@ -448,7 +450,7 @@ public class HamsterRenderer extends GeoEntityRenderer<HamsterEntity> {
                 }
                 break;
             case "hamster_scratch_sound":
-                SoundEvent scratchSound = ModSounds.getRandomSoundFrom(ModSounds.HAMSTER_SCRATCH_SOUNDS, animatable.getRandom());
+                SoundEvent scratchSound = HamsterMixer.choose(ModSounds.HAMSTER_SCRATCH_SOUNDS);
                 if (scratchSound != null) {
                     client.getSoundManager().play(new PositionedSoundInstance(
                             scratchSound, SoundCategory.NEUTRAL, 0.2f, 0.8f,
@@ -480,7 +482,7 @@ public class HamsterRenderer extends GeoEntityRenderer<HamsterEntity> {
                     BlockSoundGroup group = blockState.getSoundGroup();
                     float volume = blockState.isOf(Blocks.GRAVEL) ? (0.10F * 0.60F) : 0.10F;
                     client.getSoundManager().play(new PositionedSoundInstance(
-                            group.getStepSound(), SoundCategory.NEUTRAL, volume,
+                            HamsterAudio.borrowed(group.getStepSound()), SoundCategory.NEUTRAL, volume,
                             group.getPitch() * 1.5F, animatable.getRandom(),
                             animatable.getX(), animatable.getY(), animatable.getZ()
                     ));
@@ -488,7 +490,7 @@ public class HamsterRenderer extends GeoEntityRenderer<HamsterEntity> {
                 break;
             case "hamster_bounce_sound":
                 if (animatable.isDancing()) break; // Mute bounce sound when dancing to music disc
-                SoundEvent bounceSound = ModSounds.getRandomSoundFrom(ModSounds.HAMSTER_BOUNCE_SOUNDS, animatable.getRandom());
+                SoundEvent bounceSound = HamsterMixer.choose(ModSounds.HAMSTER_BOUNCE_SOUNDS);
                 if (bounceSound != null) {
                     float basePitch = animatable.getSoundPitch();
                     float randomPitchAddition = animatable.getRandom().nextFloat() * 0.2f;
@@ -517,12 +519,12 @@ public class HamsterRenderer extends GeoEntityRenderer<HamsterEntity> {
                 break;
             case "hamster_spit_sound":
                 client.getSoundManager().play(new PositionedSoundInstance(
-                        SoundEvents.ENTITY_LLAMA_SPIT, SoundCategory.NEUTRAL, 0.4f, 2.0f,
+                        HamsterAudio.borrowed(SoundEvents.ENTITY_LLAMA_SPIT), SoundCategory.NEUTRAL, 0.4f, 2.0f,
                         animatable.getRandom(), animatable.getX(), animatable.getY(), animatable.getZ()
                 ));
                 break;
             case "hamster_sniff_sound":
-                SoundEvent sniffSound = ModSounds.getRandomSoundFrom(ModSounds.HAMSTER_DIAMOND_SNIFF_SOUNDS, animatable.getRandom());
+                SoundEvent sniffSound = HamsterMixer.choose(ModSounds.HAMSTER_DIAMOND_SNIFF_SOUNDS);
                 if (sniffSound != null) {
                     client.getSoundManager().play(new PositionedSoundInstance(
                             sniffSound, SoundCategory.NEUTRAL, 1.0f, animatable.getSoundPitch(),
@@ -543,7 +545,7 @@ public class HamsterRenderer extends GeoEntityRenderer<HamsterEntity> {
                 ));
                 break;
             case "hamster_water_swish_sound":
-                SoundEvent waterSwishSound = ModSounds.getRandomSoundFrom(ModSounds.HAMSTER_WATER_SWISH_SOUNDS, animatable.getRandom());
+                SoundEvent waterSwishSound = HamsterMixer.choose(ModSounds.HAMSTER_WATER_SWISH_SOUNDS);
                 if (waterSwishSound != null) {
                     client.getSoundManager().play(new PositionedSoundInstance(
                             waterSwishSound, SoundCategory.NEUTRAL, 0.25f, 1.0f,
@@ -552,7 +554,7 @@ public class HamsterRenderer extends GeoEntityRenderer<HamsterEntity> {
                 }
                 break;
             case "hamster_affection_sound":
-                SoundEvent affectionSound = ModSounds.getRandomSoundFrom(ModSounds.HAMSTER_AFFECTION_SOUNDS, animatable.getRandom());
+                SoundEvent affectionSound = HamsterMixer.choose(ModSounds.HAMSTER_AFFECTION_SOUNDS);
                 if (affectionSound != null) {
                     client.getSoundManager().play(new PositionedSoundInstance(
                             affectionSound, SoundCategory.NEUTRAL, 1.0f, 1.0f,
@@ -561,7 +563,7 @@ public class HamsterRenderer extends GeoEntityRenderer<HamsterEntity> {
                 }
                 break;
             case "hamster_celebrate_sound":
-                SoundEvent celebrateSound = ModSounds.getRandomSoundFrom(ModSounds.HAMSTER_CELEBRATE_SOUNDS, animatable.getRandom());
+                SoundEvent celebrateSound = HamsterMixer.choose(ModSounds.HAMSTER_CELEBRATE_SOUNDS);
                 if (celebrateSound != null) {
                     client.getSoundManager().play(new PositionedSoundInstance(
                             celebrateSound, SoundCategory.NEUTRAL, 1.0f, 1.0f,
@@ -570,7 +572,7 @@ public class HamsterRenderer extends GeoEntityRenderer<HamsterEntity> {
                 }
                 break;
             case "hamster_sneeze_sound":
-                SoundEvent sneezeSound = ModSounds.getRandomSoundFrom(ModSounds.HAMSTER_SNEEZE_SOUNDS, animatable.getRandom());
+                SoundEvent sneezeSound = HamsterMixer.choose(ModSounds.HAMSTER_SNEEZE_SOUNDS);
                 if (sneezeSound != null) {
                     client.getSoundManager().play(new PositionedSoundInstance(
                             sneezeSound, SoundCategory.NEUTRAL, 0.6f, 1.0f,

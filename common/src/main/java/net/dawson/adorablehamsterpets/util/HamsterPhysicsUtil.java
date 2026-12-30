@@ -1,5 +1,6 @@
 package net.dawson.adorablehamsterpets.util;
 
+import net.dawson.adorablehamsterpets.sound.HamsterAudio;
 import net.dawson.adorablehamsterpets.config.Configs;
 import net.dawson.adorablehamsterpets.entity.custom.HamsterEntity;
 import net.dawson.adorablehamsterpets.entity.custom.HamsterProjectileEntity;
@@ -160,11 +161,11 @@ public final class HamsterPhysicsUtil {
                 volume = MathHelper.clamp(volume, 0.10F, 1.0F);
 
                 // 1.20.1: Use ModPackets.CHANNEL
-                ModPackets.CHANNEL.sendToPlayer(player, new ModPackets.PlayDistantSoundS2CPacket(sound.getId(), volume, pitch));
+                ModPackets.CHANNEL.sendToPlayer(player, new ModPackets.PlayDistantSoundS2CPacket(HamsterAudio.borrowed(sound).getId(), volume, pitch));
 
                 if (armorSound != null) {
                     float armorVolume = Math.min(1.0f, volume * 0.5f);
-                    ModPackets.CHANNEL.sendToPlayer(player, new ModPackets.PlayDistantSoundS2CPacket(armorSound.getId(), armorVolume, armorPitch));
+                    ModPackets.CHANNEL.sendToPlayer(player, new ModPackets.PlayDistantSoundS2CPacket(HamsterAudio.borrowed(armorSound).getId(), armorVolume, armorPitch));
                 }
             }
         }

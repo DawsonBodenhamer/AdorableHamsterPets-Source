@@ -1,5 +1,6 @@
 package net.dawson.adorablehamsterpets.util;
 
+import net.dawson.adorablehamsterpets.sound.HamsterAudio;
 import net.dawson.adorablehamsterpets.AdorableHamsterPets;
 import net.dawson.adorablehamsterpets.accessor.PlayerEntityAccessor;
 import net.dawson.adorablehamsterpets.advancement.criterion.ModCriteria;
@@ -83,7 +84,7 @@ public final class HamsterDietUtil {
                 }
 
                 // Feedback
-                world.playSound(null, hamster.getBlockPos(), SoundEvents.ENTITY_PLAYER_LEVELUP, SoundCategory.NEUTRAL, 0.5f, 1.5f);
+                world.playSound(null, hamster.getBlockPos(), HamsterAudio.borrowed(SoundEvents.ENTITY_PLAYER_LEVELUP), SoundCategory.NEUTRAL, 0.5f, 1.5f);
                 ParticleEffectsUtil.spawnParticles(
                         world,
                         new Vec3d(hamster.getX(), hamster.getBodyY(0.2D), hamster.getZ()),
@@ -174,7 +175,7 @@ public final class HamsterDietUtil {
             if (consumed) {
                 if (!world.isClient()) {
                     // Feedback
-                    world.playSound(null, hamster.getBlockPos(), SoundEvents.ENTITY_GENERIC_EAT, SoundCategory.NEUTRAL, 0.5f, 1.2f + (hamster.getRandom().nextFloat() - 0.5f) * 0.2f);
+                    world.playSound(null, hamster.getBlockPos(), HamsterAudio.borrowed(SoundEvents.ENTITY_GENERIC_EAT), SoundCategory.NEUTRAL, 0.5f, 1.2f + (hamster.getRandom().nextFloat() - 0.5f) * 0.2f);
                 }
                 return 1;
             }
@@ -238,7 +239,7 @@ public final class HamsterDietUtil {
                     }
 
                     // Feedback
-                    world.playSound(null, hamster.getBlockPos(), SoundEvents.ENTITY_GENERIC_EAT, SoundCategory.NEUTRAL, 0.5f, 1.2f + (hamster.getRandom().nextFloat() - 0.5f) * 0.2f);
+                    world.playSound(null, hamster.getBlockPos(), HamsterAudio.borrowed(SoundEvents.ENTITY_GENERIC_EAT), SoundCategory.NEUTRAL, 0.5f, 1.2f + (hamster.getRandom().nextFloat() - 0.5f) * 0.2f);
                 }
                 return 1;
             }
@@ -317,7 +318,7 @@ public final class HamsterDietUtil {
             HamsterEntity.AggressionState targetState) {
         boolean isMenace = targetState == HamsterEntity.AggressionState.MENACE;
         SoundEvent sound = isMenace
-                ? SoundEvents.ENTITY_ENDER_DRAGON_GROWL
+                ? HamsterAudio.borrowed(SoundEvents.ENTITY_ENDER_DRAGON_GROWL)
                 : getRandomSoundFrom(ModSounds.HAMSTER_AFFECTION_SOUNDS, hamster.getRandom());
         float volume = isMenace ? 0.15F : 1.0F;
         float pitch = isMenace ? 5.0F : 1.0F;

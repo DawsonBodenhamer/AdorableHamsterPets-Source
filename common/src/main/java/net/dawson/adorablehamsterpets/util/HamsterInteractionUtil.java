@@ -1,6 +1,7 @@
 package net.dawson.adorablehamsterpets.util;
 
 import dev.architectury.registry.menu.MenuRegistry;
+import net.dawson.adorablehamsterpets.sound.HamsterAudio;
 import net.dawson.adorablehamsterpets.AdorableHamsterPets;
 import net.dawson.adorablehamsterpets.accessor.PlayerEntityAccessor;
 import net.dawson.adorablehamsterpets.advancement.criterion.ModCriteria;
@@ -399,7 +400,7 @@ public final class HamsterInteractionUtil {
                 ItemStack newArmor = stack.split(1);
 
                 hamster.setArmorStack(newArmor);
-                hamster.getWorld().playSound(null, hamster.getBlockPos(), SoundEvents.ITEM_ARMOR_EQUIP_GENERIC, SoundCategory.NEUTRAL, 0.6f, 1.2f);
+                hamster.getWorld().playSound(null, hamster.getBlockPos(), HamsterAudio.borrowed(SoundEvents.ITEM_ARMOR_EQUIP_GENERIC), SoundCategory.NEUTRAL, 0.6f, 1.2f);
 
                 if (!currentArmor.isEmpty()) {
                     if (!player.getInventory().insertStack(currentArmor)) {
@@ -523,7 +524,7 @@ public final class HamsterInteractionUtil {
                             .playSound(
                                     null,
                                     hamster.getBlockPos(),
-                                    SoundEvents.ITEM_ARMOR_EQUIP_GENERIC,
+                                    HamsterAudio.borrowed(SoundEvents.ITEM_ARMOR_EQUIP_GENERIC),
                                     SoundCategory.PLAYERS,
                                     1.0F,
                                     1.0F);
@@ -567,7 +568,7 @@ public final class HamsterInteractionUtil {
                     hamster.setSilentInventoryUpdate(true);
                     hamster.setArmorStack(ItemStack.EMPTY);
                     hamster.setSilentInventoryUpdate(false);
-                    hamster.playSound(SoundEvents.ITEM_BUNDLE_REMOVE_ONE, 0.8f, 1.5f);
+                    hamster.playSound(HamsterAudio.borrowed(SoundEvents.ITEM_BUNDLE_REMOVE_ONE), 0.8f, 1.5f);
                     if (!player.getAbilities().creativeMode) {
                         stack.damage(1, player, (p) -> p.sendEquipmentBreakStatus(hand == Hand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND));
                     }

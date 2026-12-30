@@ -2,13 +2,17 @@ package net.dawson.adorablehamsterpets.util;
 
 import static net.dawson.adorablehamsterpets.sound.ModSounds.getRandomSoundFrom;
 
+import dev.architectury.registry.registries.RegistrySupplier;
 import net.dawson.adorablehamsterpets.AdorableHamsterPets;
 import net.dawson.adorablehamsterpets.entity.custom.HamsterEntity;
+import net.dawson.adorablehamsterpets.sound.HamsterAudio;
 import net.dawson.adorablehamsterpets.sound.ModSounds;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.sound.BlockSoundGroup;
 import net.minecraft.sound.SoundEvent;
+
+import java.util.List;
 
 /**
  * Selects hamster vocalizations and server-side fallback footsteps.
@@ -60,13 +64,18 @@ public final class HamsterSoundUtil {
     }
 
     public static boolean isBeggingSound(SoundEvent sound) {
-        return ModSounds.HAMSTER_BEG_SOUNDS.stream()
-                .anyMatch(soundSupplier -> soundSupplier.get().equals(sound));
+        return matchesPool(sound, ModSounds.HAMSTER_BEG_SOUNDS);
     }
 
     public static boolean isRedstoneFeverSnort(SoundEvent sound) {
-        return ModSounds.HAMSTER_SNORT_SOUNDS.stream()
-                .anyMatch(soundSupplier -> soundSupplier.get().equals(sound));
+        return matchesPool(sound, ModSounds.HAMSTER_SNORT_SOUNDS);
+    }
+
+    private static boolean matchesPool(SoundEvent sound, List<RegistrySupplier<SoundEvent>> pool) {
+        if (sound == null) return false;
+        HamsterAudio.Choice source = HamsterAudio.choice(sound.getId());
+        if (source != null) return source.pool() == pool;
+        return pool.stream().anyMatch(supplier -> supplier.get().equals(sound));
     }
 
     public static SoundEvent selectHurtSound(HamsterEntity hamster) {
@@ -92,7 +101,7 @@ public final class HamsterSoundUtil {
                     state.isOf(Blocks.GRAVEL)
                             ? DEFAULT_FOOTSTEP_VOLUME * GRAVEL_VOLUME_MODIFIER
                             : DEFAULT_FOOTSTEP_VOLUME;
-            hamster.playSound(group.getStepSound(), volume, group.getPitch() * 1.5F);
+            hamster.playSound(HamsterAudio.borrowed(group.getStepSound()), volume, group.getPitch() * 1.5F);
         } catch (Exception ex) {
             AdorableHamsterPets.LOGGER.warn("Error playing fallback step sound", ex);
         }

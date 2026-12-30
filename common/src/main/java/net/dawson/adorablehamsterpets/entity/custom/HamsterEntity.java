@@ -4,6 +4,7 @@ import static net.dawson.adorablehamsterpets.sound.ModSounds.getRandomSoundFrom;
 
 import dev.architectury.platform.Platform;
 
+import net.dawson.adorablehamsterpets.sound.HamsterAudio;
 import net.dawson.adorablehamsterpets.AdorableHamsterPets;
 import net.dawson.adorablehamsterpets.accessor.PlayerEntityAccessor;
 import net.dawson.adorablehamsterpets.advancement.criterion.ModCriteria;
@@ -1578,7 +1579,7 @@ public class HamsterEntity extends TameableEntity implements GeoEntity, Implemen
                     .playSound(
                             null,
                             pos,
-                            SoundEvents.BLOCK_AZALEA_LEAVES_BREAK,
+                            HamsterAudio.borrowed(SoundEvents.BLOCK_AZALEA_LEAVES_BREAK),
                             SoundCategory.NEUTRAL,
                             0.7f,
                             1.2f);
@@ -2760,7 +2761,7 @@ public class HamsterEntity extends TameableEntity implements GeoEntity, Implemen
                     this.autoEatState.progressTicks = 60; // 3 seconds eating time
 
                     // Feedback
-                    this.playSound(SoundEvents.ENTITY_GENERIC_EAT, 0.7F, 1.3F);
+                    this.playSound(HamsterAudio.borrowed(SoundEvents.ENTITY_GENERIC_EAT), 0.7F, 1.3F);
                     ParticleEffectsUtil.spawnParticles(
                             world,
                             new Vec3d(

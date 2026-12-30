@@ -1,5 +1,6 @@
 package net.dawson.adorablehamsterpets.util;
 
+import net.dawson.adorablehamsterpets.sound.HamsterAudio;
 import net.dawson.adorablehamsterpets.entity.custom.HamsterEntity;
 import net.dawson.adorablehamsterpets.item.custom.HamsterArmorItem;
 import net.minecraft.enchantment.EnchantmentHelper;
@@ -48,10 +49,10 @@ public final class HamsterArmorUtil {
 
         boolean armorBroke = armorStack.isEmpty();
         if (armorBroke) {
-            hamster.playSound(SoundEvents.ITEM_SHIELD_BREAK, 0.5f, 1.2f);
+            hamster.playSound(HamsterAudio.borrowed(SoundEvents.ITEM_SHIELD_BREAK), 0.5f, 1.2f);
             spawnArmorParticles(hamster, particleStack, 15, 0.1);
         } else {
-            hamster.playSound(SoundEvents.ITEM_SHIELD_BLOCK, 0.5f, 1.2f);
+            hamster.playSound(HamsterAudio.borrowed(SoundEvents.ITEM_SHIELD_BLOCK), 0.5f, 1.2f);
             spawnArmorParticles(hamster, particleStack, 5, 0.05);
         }
         return armorBroke;
