@@ -90,7 +90,8 @@ public final class HamsterSoundScreen extends Screen {
             stopPreview();
             if (list != null) list.refreshButtons();
         }));
-        overall.setDimensionsAndPosition(size - 158, 20, left + 100, 25);
+        int labelWidth = Math.max(100, textRenderer.getWidth(label("overall")) + 8);
+        overall.setDimensionsAndPosition(size - labelWidth - 58, 20, left + labelWidth, 25);
         addDrawableChild(ButtonWidget.builder(label("reset"), button -> {
             if (hasShiftDown()) resetAll();
         }).dimensions(left + size - 54, 25, 54, 20)
