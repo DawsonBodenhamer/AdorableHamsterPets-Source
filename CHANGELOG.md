@@ -19,6 +19,8 @@ NeoForge modpacks using The Aether and Curios can now launch without installing 
   - If you fully mute a sound, it is removed from the potential pool of sounds. Your sound settings only affect what your player hears in multiplayer.
 
 ### Fixed
+- **Hamster Sounds on 1.20.1**
+  - Fixed a bug that could make other game sounds gradually disappear while nearby hamsters groomed themselves.
 - **Redomesticate Compatibility**
   - Hamsters keep their collars, enchantments and pet bed links through shoulder rides and petting. Eject any music disc before picking up a Disc Jockey hamster.
 - **Petting and Shoulder Rides**
