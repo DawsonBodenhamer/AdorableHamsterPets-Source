@@ -5,13 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [3.7.1] - Unreleased
+## [3.7.1] - 2026-12-31
 
 # **The Slightly Overdue Patch**
 
 > *Hi.* I apologize for leaving you guys with unfixed bugs for so long. Life started lifing me pretty hard. More on that down below if you care.
 
-NeoForge modpacks using The Aether and Curios can now launch without installing a separate Accessories mod. Hamsters with Redomesticate collars can now get a shoulder ride without having to hand over their goodies, and you can now control the button volume for all hamster sounds individually.
+NeoForge modpacks using The Aether and Curios can now launch without installing a separate Accessories mod. Hamsters with Redomesticate collars can now get a shoulder ride without having to hand over their goodies, and you can now control the volume for all hamster sounds individually.
 
 ### Added
 - **Hamster Sound Mixer**
@@ -37,7 +37,7 @@ NeoForge modpacks using The Aether and Curios can now launch without installing 
 >
 >As I mentioned, life has been lifying me pretty aggressively lately. i.e., life has been extremely hard for me lately. Between that and my attempts to build a filmmaking career, I haven't had nearly as much time to devote to these little rodents as I would have liked. I'm sorry some of you have had to put up with these bugs for so long.
 >
->I still have a ridiculous number of plans for this mod, including the massive Void Hamster Update that's already planned out, and I very much look forward to the day I can get back to making them happen.
+>I still have a ridiculous number of plans for this mod, including the massive [Ancient and Void Hamster Update](https://docs.google.com/document/d/1xlr4_pgvQ2KUDc4nyUVGhpClXSoFtABiVfZbJshMgps/edit?usp=sharing) that's already planned out, and I very much look forward to the day I can get back to making them happen.
 > 
 > I also recently discovered that a few of you have been quietly supporting me financially for months without me even realizing it. You guys have no idea how much that means to me. If that keeps up, I will eventually have enough to take a break from my other stuff and get you guys that update!
 > 
