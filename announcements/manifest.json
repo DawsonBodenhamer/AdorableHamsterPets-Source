@@ -1,6 +1,15 @@
 {
-  "latest_version": "3.7.0",
+  "latest_version": "3.7.1",
   "messages": [
+    {
+      "id": "update-3.7.1",
+      "title": "The Slightly Overdue Patch (v3.7.1)",
+      "kind": "update_available",
+      "semver": "3.7.1",
+      "markdown": "messages/v3.7.1-update.md",
+      "published": "2026-12-31T12:00:00Z",
+      "mandatory": true
+    },
     {
       "id": "update-3.7.0",
       "title": "The Fever Pitch Update (v3.7.0)",
